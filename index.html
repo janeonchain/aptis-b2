@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aptis B2 mỗi ngày</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study: calm, focused, encouraging
+   IDEA a printed daily workbook page with a highlighter: today's sheet, tick boxes, a streak calendar
+   PICTURE the 12-week streak grid beside today's five-task checklist, filling as days are done
+   COLOUR white paper (night ink-blue); cobalt band; highlighter yellow accent; green/red only for marking
+   TYPE Be Vietnam Pro 800 for titles + 400 for text
+   LAYOUT cobalt band: title and stats left, checklist and grid card right; below, tabs and one practice sheet; phone stacks */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1120);--ink:light-dark(#15172a,#eceefa);--mut:light-dark(#596079,#a3a9c6);--line:light-dark(#dfe2ee,#2a3050);--card:light-dark(#f5f6fb,#171b31);--co:#2346d8;--co2:light-dark(#2346d8,#8aa0ff);--hi:#ffe45c;--hiS:light-dark(#fff4ad,#4a4211);--ok:light-dark(#0d7a54,#55d6a5);--okS:light-dark(#e2f6ed,#12342a);--no:light-dark(#c42d3a,#ff8089);--noS:light-dark(#fde7e9,#3b171c)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Be Vietnam Pro",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;letter-spacing:-.02em;margin:0}
+h1{font-size:clamp(34px,5vw,52px);font-weight:800;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,30px);font-weight:800}
+h3{font-size:18px;font-weight:700}
+p{margin:.4em 0}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.hero{background:#2346d8;color:#fff}
+.top{display:grid;gap:clamp(20px,3vw,44px);align-items:start}
+@media(min-width:900px){.top{grid-template-columns:minmax(0,1fr) minmax(0,1.05fr)}}
+.lead{font-size:17px;max-width:36em;color:#dfe5ff}
+.lead mark{background:var(--hi);color:#15172a;padding:0 .2em}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:10px;margin-top:22px}
+.stat{border-top:2px solid rgba(255,255,255,.35);padding-top:8px}
+.stat b{display:block;font-size:30px;font-weight:800;line-height:1.1;white-space:nowrap}
+.stat span{font-size:14px;color:#cdd6ff}
+.sheet0{background:var(--bg);color:var(--ink);border-radius:14px;padding:clamp(16px,2.4vw,24px);box-shadow:0 14px 0 -6px #1a35a8}
+.today{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.today small{color:var(--mut);font-size:14px}
+.task{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.box{width:24px;height:24px;border:2px solid var(--ink);border-radius:5px;display:grid;place-items:center;font-weight:800;font-size:15px}
+.task.dn .box{background:var(--hi);border-color:#15172a;color:#15172a}
+.task.dn .tn{text-decoration:line-through;text-decoration-color:var(--mut)}
+.tn b{font-weight:700}
+.tn span{color:var(--mut);font-size:14px;display:block}
+.go{font:inherit;font-size:14px;font-weight:700;color:var(--co2);background:none;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:0 12px;cursor:pointer}
+.go:hover{border-color:var(--co2)}
+.cal{margin-top:16px}
+.cal h3{font-size:15px;margin-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.cal h3 span{font-weight:400;color:var(--mut)}
+.grid{display:grid;grid-template-rows:repeat(7,1fr);grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}
+.cell{aspect-ratio:1;border-radius:4px;background:var(--card);border:1px solid var(--line)}
+.cell.l1{background:color-mix(in srgb,var(--co) 35%,var(--bg));border-color:transparent}
+.cell.l2{background:var(--co);border-color:transparent}
+.cell.now{outline:2px solid var(--hi);outline-offset:1px}
+.leg{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--mut);margin-top:8px}
+.leg i{width:13px;height:13px;border-radius:3px;display:inline-block;background:var(--card);border:1px solid var(--line)}
+.leg i.l1{background:color-mix(in srgb,var(--co) 35%,var(--bg));border:0}.leg i.l2{background:var(--co);border:0}
+.tabs{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs .wrap{display:flex;gap:4px;overflow-x:auto;padding:8px max(5vw,16px) 0;scrollbar-width:none}
+.tab{flex:none;font:inherit;font-weight:700;font-size:15px;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;padding:10px 12px 9px;min-height:44px;cursor:pointer}
+.tab.on{color:var(--ink);border-bottom-color:var(--co2)}
+.head{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.head p{color:var(--mut);max-width:44em}
+.parts{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 18px}
+.pt{font:inherit;font-size:14px;font-weight:500;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;min-height:40px;padding:0 14px;cursor:pointer}
+.pt.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.sheet{border:1px solid var(--line);border-radius:14px;padding:clamp(16px,2.6vw,28px);background:var(--bg)}
+.ins{background:var(--hiS);border-radius:8px;padding:10px 14px;margin-bottom:16px;font-size:15px}
+.q{padding:12px 0;border-bottom:1px solid var(--line)}
+.q:last-of-type{border-bottom:0}
+.qt{margin:0 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.op{font:inherit;font-size:15px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;min-height:44px;padding:6px 14px;cursor:pointer;text-align:left}
+.op:hover{border-color:var(--co2)}
+.op.on{border-color:var(--co2);background:color-mix(in srgb,var(--co2) 14%,var(--bg))}
+.op.ok{border-color:var(--ok);background:var(--okS)}
+.op.no{border-color:var(--no);background:var(--noS);text-decoration:line-through}
+.ex{font-size:14px;color:var(--mut);margin-top:6px}
+select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:8px;min-height:40px;padding:4px 8px;max-width:100%}
+select.ok{border-color:var(--ok);background:var(--okS)}
+select.no{border-color:var(--no);background:var(--noS)}
+.fix{color:var(--ok);font-weight:700;font-size:15px;margin-left:4px}
+.txt{font-size:17px;line-height:2.1}
+.btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:18px}
+.btn{font:inherit;font-weight:700;font-size:15px;border-radius:10px;min-height:46px;padding:0 18px;cursor:pointer;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.btn.pri{background:var(--co);border-color:var(--co);color:#fff}
+.btn:disabled{opacity:.5;cursor:default}
+.btn:focus-visible,.op:focus-visible,.go:focus-visible,.tab:focus-visible,.pt:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+.res{font-weight:800;font-size:18px}
+.ord{list-style:none;padding:0;margin:0;display:grid;gap:8px}
+.ord li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 8px 8px 14px}
+.ord li.ok{border-color:var(--ok);background:var(--okS)}.ord li.no{border-color:var(--no);background:var(--noS)}
+.ord .fixed{background:none;border-style:dashed}
+.mv{display:flex;gap:4px}
+.mv button{font:inherit;width:44px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;font-size:16px}
+.four{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));margin-bottom:16px}
+.four div{background:var(--card);border-radius:10px;padding:12px 14px;font-size:15px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,15em);gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}}
+.para{background:var(--card);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+.para p{margin:0 0 8px}
+.hl{columns:2 16em;font-size:15px;margin:0 0 16px;padding-left:1.4em}
+.play{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 10px}
+.tr{background:var(--card);border-radius:10px;padding:10px 14px;margin-top:12px;font-size:15px}
+.tr summary{cursor:pointer;font-weight:700}
+.wpart{margin-bottom:22px}
+.prompt{font-weight:500;margin:10px 0 6px}
+textarea,input[type=text],input[type=number],input[type=date]{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+textarea{min-height:110px;resize:vertical}
+textarea.big{min-height:230px}
+.wc{font-size:14px;color:var(--mut);margin-top:4px}
+.wc.ok{color:var(--ok)}.wc.no{color:var(--no)}
+details.model{border-left:3px solid var(--co2);padding:4px 0 4px 14px;margin-top:12px}
+details.model summary{cursor:pointer;font-weight:700;color:var(--co2)}
+.photo{border:2px solid var(--ink);border-radius:6px;padding:14px;background:var(--card);margin:10px 0;display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;align-items:center}
+.photo svg{width:48px;height:48px}
+.frame{background:var(--hiS);border-radius:8px;padding:8px 12px;font-size:15px;margin-top:10px}
+.tm{min-width:9.5em;font-variant-numeric:tabular-nums}
+.tm.run{background:var(--hi);border-color:#15172a;color:#15172a}
+.tm.fin{border-color:var(--ok);color:var(--ok)}
+.ph{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,21em),1fr))}
+.ph section{background:var(--card);border-radius:12px;padding:16px}
+.ph ul{margin:8px 0 0;padding-left:1.2em}
+.ph li{margin:4px 0}
+.ph em{color:var(--mut);font-style:normal;font-size:14px}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(8em,1fr));align-items:end}
+.form label{font-size:14px;font-weight:700;display:grid;gap:4px}
+.bars{margin:18px 0}
+.bar{display:grid;grid-template-columns:7em minmax(0,1fr) 5.5em;gap:12px;align-items:center;padding:8px 0}
+.track{position:relative;height:18px;background:var(--card);border-radius:4px}
+.fill{position:absolute;inset:0 auto 0 0;background:var(--co);border-radius:4px}
+.tick{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink);opacity:.35}
+.tick.b2{opacity:1;background:var(--no)}
+.lv{font-weight:800;white-space:nowrap;text-align:right}
+.note{font-size:14px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+.x{font:inherit;background:none;border:0;color:var(--no);cursor:pointer;min-height:36px}
+.warn{color:var(--no);font-size:14px}
+.nbbar{margin:4px 0 6px;max-width:34em}
+.nbg{margin:18px 0 4px}
+.nbg h3{padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.nbh{margin-top:26px}
+.nb{display:grid;grid-template-columns:minmax(0,17em) minmax(0,1fr);gap:6px 20px;padding:10px 0;border-bottom:1px solid var(--line)}
+.nb b{font-weight:700}
+.nb b::before{content:"";display:inline-block;width:.55em;height:.55em;background:var(--hi);border:1.5px solid #15172a;margin-right:.5em;transform:translateY(-1px)}
+.nb i{display:block;font-style:normal;color:var(--co2);margin-top:4px;font-size:15px}
+@media(max-width:700px){.nb{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.bar{grid-template-columns:5.5em minmax(0,1fr) 4.5em;gap:8px}}
+@media(prefers-reduced-motion:no-preference){.fill{transition:width .5s ease}.task .box{transition:background .3s}}
+</style>
+</head>
+<body>
+<header class="hero band">
+  <div class="wrap top">
+    <div>
+      <h1>Aptis B2 mỗi ngày</h1>
+      <p class="lead">Mỗi ngày làm một bộ bài ngắn có đủ 5 phần thi. Đề được soạn mới theo <mark>đúng dạng đề Aptis General</mark> và tự đổi theo ngày. Làm xong 5 việc hôm nay là bạn đã đi thêm một bước tới B2.</p>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="sheet0">
+      <div class="today"><h3>Bài của hôm nay</h3><small id="date"></small></div>
+      <div id="tasks"></div>
+      <div class="cal"><h3>12 tuần gần nhất <span id="streakTxt"></span></h3><div class="grid" id="grid"></div>
+        <div class="leg">Chưa học <i></i><i class="l1"></i><i class="l2"></i> Xong cả 5 việc</div></div>
+    </div>
+  </div>
+</header>
+<nav class="tabs"><div class="wrap" id="tabs"></div></nav>
+<main class="band"><div class="wrap" id="view"></div></main>
+<script>
+{
+const G=[
+["If I ___ more free time, I would learn to play the piano.",["have","had","will have"],1,"Câu điều kiện loại 2: If + quá khứ đơn, would + V."],
+["She has lived in Hanoi ___ 2019.",["for","since","during"],1,"since + mốc thời gian; for + khoảng thời gian."],
+["The report ___ by the manager yesterday.",["was written","wrote","has written"],0,"Bị động quá khứ đơn: was/were + V3."],
+["I'm not used to ___ up so early.",["get","getting","got"],1,"be used to + V-ing: quen với việc gì."],
+["By the time we arrived, the film ___.",["already started","had already started","has already started"],1,"Hành động xảy ra trước một mốc trong quá khứ: quá khứ hoàn thành."],
+["He asked me where I ___.",["live","lived","am living"],1,"Câu gián tiếp: lùi thì (live → lived)."],
+["You ___ have seen him at the party. He was in London that night.",["can't","mustn't","shouldn't"],0,"can't have + V3: chắc chắn đã không xảy ra."],
+["This is the woman ___ car was stolen.",["who","whose","which"],1,"whose + danh từ: chỉ sở hữu."],
+["I wish I ___ harder at school. Now I regret it.",["studied","had studied","would study"],1,"Tiếc nuối về quá khứ: wish + quá khứ hoàn thành."],
+["If it hadn't rained, we ___ to the beach.",["would go","would have gone","went"],1,"Điều kiện loại 3: would have + V3."],
+["Neither my brother nor my sister ___ coffee.",["like","likes","liking"],1,"Neither… nor…: động từ chia theo chủ ngữ gần nhất (my sister)."],
+["She suggested ___ a taxi to the airport.",["to take","taking","take"],1,"suggest + V-ing."],
+["I'll call you as soon as I ___ home.",["get","will get","got"],0,"Sau as soon as/when chỉ tương lai: dùng hiện tại đơn."],
+["The more you practise, ___ you become.",["the more confident","more confident","the most confident"],0,"Cấu trúc: The + so sánh hơn…, the + so sánh hơn…"],
+["He has been working here ___ ten years.",["since","for","ago"],1,"for + khoảng thời gian."],
+["I'd rather you ___ smoke in the house.",["don't","didn't","won't"],1,"would rather + S + quá khứ đơn: muốn người khác làm gì."],
+["___ the bad weather, the match went ahead.",["Although","Despite","However"],1,"Despite + danh từ; Although + mệnh đề."],
+["It's time we ___ home. It's very late.",["go","went","going"],1,"It's time + S + quá khứ đơn."],
+["The new bridge ___ next year.",["will build","will be built","is building"],1,"Bị động tương lai: will be + V3."],
+["She stopped ___ to her friend when the teacher came in.",["talk","talking","to talk"],1,"stop + V-ing: ngừng làm việc đang làm."],
+["I have ___ homework to do tonight.",["a lot of","many","a few"],0,"homework không đếm được: dùng a lot of / much."],
+["Hardly ___ the house when it started to rain.",["I had left","had I left","I left"],1,"Đảo ngữ: Hardly + had + S + V3 + when…"],
+["This is ___ film I have ever seen.",["the most boring","the more boring","most boring"],0,"So sánh nhất với ever: the most + tính từ dài."],
+["We need someone ___ can speak Japanese.",["which","who","whose"],1,"who thay cho người, làm chủ ngữ."],
+["I remember ___ the door, but now it's open!",["to lock","locking","lock"],1,"remember + V-ing: nhớ đã làm việc gì."],
+["She ___ to the gym every morning when she was younger.",["used to go","use to go","was used to go"],0,"used to + V: thói quen trong quá khứ."],
+["Unless you hurry, you ___ the bus.",["miss","will miss","would miss"],1,"Unless = If not; điều kiện loại 1."],
+["He had his car ___ last week.",["repair","repaired","repairing"],1,"have something + V3: nhờ người khác làm."],
+["I'm looking forward ___ from you.",["to hear","to hearing","hearing"],1,"look forward to + V-ing."],
+["There's ___ milk left. Can you buy some?",["little","few","a few"],0,"little + danh từ không đếm được: rất ít (gần như không còn)."],
+["She is ___ honest person that everyone trusts her.",["such an","so","so an"],0,"such + a/an + (tính từ) + danh từ + that."],
+["The film was ___ boring that I fell asleep.",["such","so","too"],1,"so + tính từ + that."],
+["I'd like to know what time ___.",["does the shop close","the shop closes","closes the shop"],1,"Câu hỏi gián tiếp: không đảo trợ động từ."],
+["If you heat ice, it ___.",["melts","would melt","melted"],0,"Điều kiện loại 0: sự thật hiển nhiên, hiện tại đơn ở cả hai vế."],
+["You ___ wear a uniform at our school. It's optional.",["mustn't","don't have to","can't"],1,"don't have to: không bắt buộc; mustn't: bị cấm."],
+["This time next week, I ___ on a beach in Phu Quoc.",["will lie","will be lying","lie"],1,"Tương lai tiếp diễn: đang diễn ra tại một thời điểm trong tương lai."],
+["By 2030, they ___ the new airport.",["will finish","will have finished","have finished"],1,"Tương lai hoàn thành: by + mốc tương lai."],
+["The man ___ I spoke to was very helpful.",["whom","whose","what"],0,"whom làm tân ngữ chỉ người (có thể lược bỏ)."],
+["My laptop, ___ I bought last year, has already broken.",["that","which","what"],1,"Mệnh đề quan hệ có dấu phẩy không dùng that."],
+["She speaks English ___ than her brother.",["more fluently","more fluent","most fluently"],0,"So sánh hơn của trạng từ dài: more + trạng từ."],
+["He's ___ tall to sit in the front row.",["too","enough","so"],0,"too + tính từ + to V: quá… để làm gì."],
+["Is the room big ___ for twenty people?",["too","enough","so"],1,"tính từ + enough: đủ…"],
+["I'm thinking ___ changing my job.",["about","to","for"],0,"think about/of + V-ing."],
+["It was the first time I ___ snow.",["saw","had ever seen","have seen"],1,"It was the first time + quá khứ hoàn thành."],
+["Not only ___ late, but he also forgot his books.",["he was","was he","he is"],1,"Đảo ngữ: Not only + trợ động từ + S."],
+["The children were made ___ their rooms.",["tidy","to tidy","tidying"],1,"Bị động của make sb do: be made to V."],
+["I'd prefer ___ at home tonight.",["stay","to stay","staying"],1,"would prefer + to V."],
+["She denied ___ the money.",["to take","taking","take"],1,"deny + V-ing."],
+["Next month they ___ married for ten years.",["will have been","will be","have been"],0,"Tương lai hoàn thành: kéo dài đến một mốc trong tương lai."],
+["If I were you, I ___ that job offer.",["will accept","would accept","accepted"],1,"If I were you, I would…: lời khuyên."],
+["If she had taken that job, she ___ in Singapore now.",["will live","would live","would have lived"],1,"Điều kiện hỗn hợp (quá khứ → hiện tại): If + had V3, would + V."],
+["You ___ told me earlier that you couldn't come.",["should have","must have","can't have"],0,"should have + V3: lẽ ra nên làm (nhưng đã không làm)."],
+["The streets are completely wet. It ___ heavily during the night.",["should have rained","can't have rained","must have rained"],2,"must have + V3: chắc chắn đã xảy ra (suy đoán có căn cứ)."],
+["The bridge ___ in 1920 is still used every day.",["building","built","was built"],1,"Rút gọn mệnh đề quan hệ bị động: dùng V3 (thay cho which was built)."],
+["Do you know the man ___ next to the window?",["standing","stood","stands"],0,"Rút gọn mệnh đề quan hệ chủ động: dùng V-ing (thay cho who is standing)."],
+["The ancient temple is believed ___ over a thousand years old.",["being","that it is","to be"],2,"Bị động khách quan: S + be believed/said + to V."],
+["On the way home, we stopped ___ some fresh bread.",["buying","to buy","buy"],1,"stop + to V: dừng lại để làm việc khác."],
+["Try to avoid ___ too much coffee late in the evening.",["drinking","to drink","drink"],0,"avoid + V-ing: tránh làm việc gì."],
+["Despite the heavy traffic, we managed ___ at the airport on time.",["arriving","arrive","to arrive"],2,"manage + to V: xoay xở làm được việc gì."],
+["Take an umbrella with you ___ it rains later.",["unless","in case","as long as"],1,"in case + mệnh đề: phòng khi (để chuẩn bị trước)."],
+["___ he had very little experience, he got the job.",["Although","Despite","In spite of"],0,"Although + mệnh đề (S + V); Despite / In spite of + danh từ/V-ing."],
+["The office kitchen ___ at the moment, so we can't make tea.",["is painting","has painted","is being painted"],2,"Bị động hiện tại tiếp diễn: is/are being + V3."],
+["That's the café ___ we first met five years ago.",["which","where","what"],1,"where thay cho cụm chỉ nơi chốn (in/at which)."],
+["No sooner ___ down than the phone rang.",["had I sat","I had sat","I sat"],0,"Đảo ngữ: No sooner + had + S + V3 + than…"],
+["I wish I ___ closer to my workplace so I wouldn't have to commute.",["live","lived","have lived"],1,"Ước về hiện tại: wish + quá khứ đơn."],
+["This train is ___ faster than the old one.",["very","more","much"],2,"Nhấn mạnh so sánh hơn: dùng much / far / a lot."],
+["The success of the event depends ___ how many people attend.",["on","in","of"],0,"depend on: phụ thuộc vào."],
+["She has always been very keen ___ photography.",["at","on","for"],1,"be keen on: rất thích, đam mê cái gì."],
+["You haven't seen my glasses anywhere, ___?",["haven't you","did you","have you"],2,"Câu hỏi đuôi: vế trước phủ định (haven't) → đuôi khẳng định (have you)."],
+["I have ___ good friends in this city, so I never feel lonely.",["few","a few","a little"],1,"a few + danh từ đếm được số nhiều: một vài (đủ, mang nghĩa tích cực)."]
+];
+const V=[
+["Từ gần nghĩa nhất với <b>huge</b>",["tiny","enormous","quiet"],1,"huge = enormous: rất lớn."],
+["Từ gần nghĩa nhất với <b>purchase</b>",["sell","borrow","buy"],2,"purchase = buy: mua."],
+["Từ gần nghĩa nhất với <b>assist</b>",["help","ask","allow"],0,"assist = help: giúp đỡ."],
+["Từ gần nghĩa nhất với <b>frequently</b>",["rarely","often","suddenly"],1,"frequently = often: thường xuyên."],
+["Từ gần nghĩa nhất với <b>reduce</b>",["increase","decrease","repeat"],1,"reduce = decrease: giảm."],
+["Từ gần nghĩa nhất với <b>accurate</b>",["correct","careful","clear"],0,"accurate = correct: chính xác."],
+["Từ gần nghĩa nhất với <b>complicated</b>",["simple","complex","comfortable"],1,"complicated = complex: phức tạp."],
+["Từ gần nghĩa nhất với <b>delighted</b>",["very happy","very tired","very angry"],0,"delighted: rất vui."],
+["Từ gần nghĩa nhất với <b>postpone</b>",["cancel","delay","prepare"],1,"postpone = delay: hoãn lại. cancel là huỷ hẳn."],
+["Từ gần nghĩa nhất với <b>obtain</b>",["get","lose","give"],0,"obtain = get: có được."],
+["A person who travels to work every day is a ___.",["passenger","commuter","tourist"],1,"commuter: người đi làm xa hằng ngày."],
+["Money you pay every month to live in someone else's flat is ___.",["rent","fee","salary"],0,"rent: tiền thuê nhà."],
+["A list of things to discuss at a meeting is an ___.",["agenda","diary","index"],0,"agenda: chương trình họp."],
+["Someone who can't wait calmly is ___.",["patient","impatient","polite"],1,"impatient: thiếu kiên nhẫn."],
+["To say sorry for something you did is to ___.",["complain","apologise","explain"],1,"apologise: xin lỗi."],
+["A person who is staying at a hotel is a ___.",["guest","host","owner"],0,"guest: khách lưu trú. host là chủ nhà."],
+["Collocation: ___ a decision",["do","make","take part"],1,"make a decision: đưa ra quyết định."],
+["Collocation: ___ attention to the teacher",["pay","give","put"],0,"pay attention to: chú ý."],
+["Collocation: ___ a risk",["do","take","make"],1,"take a risk: chấp nhận rủi ro."],
+["Collocation: ___ a mistake",["do","make","have"],1,"make a mistake: mắc lỗi."],
+["I've been working for four hours. I need to ___ a break.",["take","do","give"],0,"take a break: nghỉ giải lao."],
+["The hotel was fully ___, so we stayed somewhere else.",["booked","paid","filled"],0,"fully booked: hết phòng."],
+["Could you ___ me your pen for a moment?",["borrow","lend","rent"],1,"lend sb sth: cho mượn; borrow: đi mượn."],
+["Our flight was ___ because of the storm.",["cancelled","finished","closed"],0,"cancelled: bị huỷ."],
+["Please ___ this form and give it back to me.",["fill in","fill up","fill on"],0,"fill in a form: điền đơn."],
+["I can't ___ this noise any more. It's driving me crazy.",["stand","keep","hold"],0,"can't stand: không chịu nổi."],
+["She ___ the job offer because the salary was too low.",["turned down","turned off","turned up"],0,"turn down: từ chối (lời mời, công việc)."],
+["We need to come ___ with a better idea.",["up","out","over"],0,"come up with: nghĩ ra."],
+["Can you look ___ my cat while I'm away?",["after","for","at"],0,"look after: chăm sóc."],
+["Từ gần nghĩa nhất với <b>essential</b>",["necessary","optional","expensive"],0,"essential = necessary: thiết yếu."],
+["Từ gần nghĩa nhất với <b>approximately</b>",["exactly","about","only"],1,"approximately = about: khoảng."],
+["Từ gần nghĩa nhất với <b>require</b>",["need","refuse","receive"],0,"require = need: cần, yêu cầu."],
+["Từ gần nghĩa nhất với <b>brief</b>",["long","short","boring"],1,"brief = short: ngắn gọn."],
+["Từ gần nghĩa nhất với <b>improve</b>",["get better","get worse","get lost"],0,"improve: cải thiện."],
+["Từ trái nghĩa với <b>generous</b>",["kind","mean","rich"],1,"generous (hào phóng) ↔ mean (keo kiệt)."],
+["Từ trái nghĩa với <b>temporary</b>",["permanent","short","modern"],0,"temporary (tạm thời) ↔ permanent (lâu dài)."],
+["Từ trái nghĩa với <b>ancient</b>",["old","modern","famous"],1,"ancient (cổ xưa) ↔ modern (hiện đại)."],
+["A person who designs buildings is an ___.",["engineer","architect","builder"],1,"architect: kiến trúc sư."],
+["The money you get back when you return something to a shop is a ___.",["refund","discount","receipt"],0,"refund: tiền hoàn lại."],
+["A piece of paper that shows you have paid for something is a ___.",["receipt","ticket","menu"],0,"receipt: biên lai."],
+["Food from a restaurant that you take home to eat is a ___.",["takeaway","menu","recipe"],0,"takeaway: đồ ăn mang về."],
+["A short break in the middle of a play or concert is an ___.",["interval","interview","interest"],0,"interval: giờ giải lao giữa buổi diễn."],
+["Collocation: ___ an exam",["make","take","do up"],1,"take an exam: đi thi."],
+["Collocation: ___ progress",["make","do","get"],0,"make progress: tiến bộ."],
+["Collocation: ___ a promise",["keep","hold","save"],0,"keep a promise: giữ lời hứa."],
+["My phone battery has run ___. Can I use yours?",["out","off","away"],0,"run out: hết (pin, tiền, đồ dùng)."],
+["Please turn ___ the music. I'm trying to sleep.",["down","up","on"],0,"turn down: vặn nhỏ lại."],
+["I'm going to give ___ smoking next year.",["up","in","out"],0,"give up: từ bỏ."],
+["She takes ___ her mother. They both have red hair.",["after","over","off"],0,"take after: giống (người lớn trong gia đình)."]
+];
+const R1=[
+{t:"Dear Lan,\nI hope you are well. I {0} into my new flat last week. It is {1} the city centre, so I can walk to work. My neighbours are very {2}. On Saturday I am going to {3} a small party. Can you {4}?\nLove, Mai",g:[[["moved","arrived","stayed"],0],[["near","far","next"],0],[["friendly","hungry","expensive"],0],[["have","make","do"],0],[["come","go","bring"],0]]},
+{t:"Sports centre news\nThe swimming pool will be {0} for cleaning on Monday. Classes will {1} again on Tuesday at 7 a.m. Please {2} to bring your membership card. Members can {3} tennis courts online. For more {4}, call reception.",g:[[["closed","empty","finished"],0],[["start","open","arrive"],0],[["remember","remind","forget"],0],[["book","order","pay"],0],[["information","advices","knowledges"],0]]},
+{t:"Hi Tom,\nThanks for your message. Unfortunately, I can't {0} the meeting on Thursday because I will be {1} on a business trip. Could you {2} me the notes afterwards? I will {3} to any questions by email. Thanks for your {4}.\nBest, Hoa",g:[[["attend","join to","visit"],0],[["away","out of","off"],0],[["send","say","tell"],0],[["reply","answer","discuss"],0],[["help","helping","helpful"],0]]},
+{t:"Notice to all staff\nThe office will be {0} on Friday afternoon because of a fire safety check. Please {1} all your windows before you leave. If you need to work, you {2} use the meeting room on the second floor. The check should {3} about three hours. Thank you for your {4}.\nFacilities team",g:[[["closed","close","closing"],0],[["shut","open","clean"],0],[["can","mustn't","should to"],0],[["take","spend","make"],0],[["understanding","understand","understood"],0]]},
+{t:"Hi Ben,\nI'm really {0} you can come to my birthday dinner. We're meeting at a Thai restaurant {1} Saturday at 7 p.m. It's {2} to the cinema on Le Loi Street. I've {3} a table for eight people. Please {4} me know if you can't find it.\nSee you there, Lily",g:[[["glad","sorry","tired"],0],[["on","in","at"],0],[["next","beside","across"],0],[["booked","ordered","bought"],0],[["let","make","tell"],0]]},
+{t:"Dear customer,\nThank you for your {0} from our online shop. Your parcel will {1} within three working days. You can {2} your parcel on our website using the number below. If you are not happy with your item, you can {3} it within 30 days for a full {4}.\nCustomer Service",g:[[["order","ordered","ordering"],0],[["arrive","reach","come to"],0],[["track","follow up","look"],0],[["return","back","turn"],0],[["refund","receipt","price"],0]]}
+];
+const R2=[
+{f:"Last summer, Minh decided to learn how to cook.",s:["First, he bought a simple cookbook for beginners.","In it, he found a recipe for chicken soup and tried it that evening.","Unfortunately, the soup was far too salty to eat.","However, he did not give up and made it again the next day.","This time, his family said it was the best soup they had ever tasted."]},
+{f:"Getting a card for the city library is easy.",s:["First, download the application form from our website.","Then fill it in and bring it to the front desk with a photo ID.","A member of staff will check your details there.","After that, they will print your card while you wait.","Once you have it, you can borrow up to ten books at a time."]},
+{f:"The Blue Door Café opened in a small street in 1998.",s:["At that time, it only had four tables and served coffee and cakes.","These cakes soon became famous across the city.","As a result, the owners moved to a bigger building in 2005.","The new place had enough space for a kitchen, so they started serving lunch too.","Today, it is one of the most popular restaurants in town."]},
+{f:"Many people dream of running a marathon.",s:["However, very few of them actually start training.","Those who do often make the mistake of running too far too soon.","This can lead to injuries that stop them for weeks.","Experts therefore recommend increasing your distance by no more than ten percent a week.","With this slow approach, most beginners can finish a marathon within a year."]},
+{f:"Our company is moving to a new office next month.",s:["The new building is in the city centre, close to the metro station.","Because of this, most staff will be able to travel to work more easily.","Before the move, everyone needs to pack their desk into boxes.","These boxes should be labelled with your name and department.","On the first day, you will find them waiting at your new desk."]},
+{f:"When Lan first arrived in London, she felt very lonely.",s:["She didn't know anyone, and her English was not very good.","To meet people, she decided to join a volunteer group at the local library.","There, she helped children with their reading every Saturday morning.","Through this work, she made friends with several other volunteers.","Now, two years later, she says London feels like home."]}
+];
+const R3=[
+{topic:"Four people talk about working from home.",p:[["Linh","I have worked from home for two years and I would never go back to the office. I save almost two hours a day because I don't have to travel. The only problem is that I sometimes forget to stop working in the evening, so my days can be very long."],["David","Working from home sounds great, but it didn't suit me. I live in a small flat with two children, so it was almost impossible to concentrate. I also missed chatting with colleagues over lunch. Now I go to the office every day and I'm much happier."],["Sara","I do a mix: three days at home and two in the office. I think that's the perfect balance. At home I do the work that needs quiet, like writing reports, and in the office I have meetings. My company even pays for part of my internet bill."],["Kenji","My manager doesn't trust people who work from home, so I have no choice. I have to be in the office from nine to six. To be honest, I don't mind, because my office has a great gym and the coffee is free. But I would like the option."]],q:[["Who works longer hours at home than they should?",0],["Who found it hard to focus at home?",1],["Who gets financial help from their employer?",2],["Who is not allowed to work from home?",3],["Who enjoys the social side of office life?",1],["Who chooses where to work depending on the task?",2],["Who values the time saved on travelling?",0]]},
+{topic:"Four people talk about learning a language with apps.",p:[["Hana","I use an app for fifteen minutes on the bus every morning. It's fun because it feels like a game, and I've kept going for 300 days. But I know apps alone can't make you fluent. I still can't hold a real conversation."],["Marco","I tried three different apps and gave up on all of them after a few weeks. I need a real teacher who can correct my mistakes and push me. Now I take evening classes and I've improved much faster."],["Priya","Apps are great for vocabulary. I learned over a thousand words this year. For speaking, I meet a native speaker online twice a week. Combining the two is, in my view, the best way to learn."],["Tom","I'm a teacher, and I see students who spend hours on apps but are afraid to speak. I recommend apps only as extra practice. The most important thing is to use the language with real people, even if you make mistakes."]],q:[["Who mentions studying while travelling?",0],["Who looks at the issue from a professional point of view?",3],["Who lost motivation quickly?",1],["Who says one skill is still weak despite regular practice?",0],["Who uses two methods for different purposes?",2],["Who prefers learning with a teacher?",1],["Who says mistakes should not stop people from speaking?",3]]},
+{topic:"Four people talk about living in a big city.",p:[["Mai","I moved to the city for university and stayed for work. There are so many opportunities here that I could never find in my hometown. Rent is high, so I share a flat with three friends, but I think it's worth it for my career."],["Peter","I grew up in the city centre, and I'm tired of it. The noise and pollution give me headaches. Next year my family plans to move to a small town by the sea, and I can't wait."],["Aisha","People complain about city traffic, but public transport here is excellent. I don't even own a car. I can reach any part of the city in thirty minutes by metro, which saves me a lot of money."],["Quang","I love the culture of the city: concerts, museums, restaurants from every country. But I worry about my children. There are no parks near our flat, so they have nowhere safe to play outside."]],q:[["Who is planning to leave the city?",1],["Who mentions saving money on transport?",2],["Who lives with other people to reduce costs?",0],["Who is concerned about their family?",3],["Who says the city is bad for their health?",1],["Who moved to the city to study?",0],["Who enjoys the city's entertainment?",3]]},
+{topic:"Four people talk about shopping online.",p:[["Nga","I buy almost everything online now, even vegetables. With two jobs, I simply don't have time to go to the shops. Delivery is usually fast, and I can compare prices in seconds."],["James","I tried buying clothes online, but nothing ever fitted properly. Returning things was such a hassle that I've gone back to real shops, where I can try things on."],["Linh","Online shopping is convenient, but I worry about all the plastic packaging. Every small item arrives in a big box. I try to order everything at once so there are fewer deliveries."],["Robert","I own a small bookshop, so online stores are my biggest competition. Still, many customers tell me they enjoy browsing and getting advice from a real person, which websites can't offer."]],q:[["Who thinks about the environmental impact?",2],["Who is too busy to shop in person?",0],["Who had problems with the size of products?",1],["Who has a business interest in the topic?",3],["Who mentions how easy it is to compare prices?",0],["Who changes their habits to reduce waste?",2],["Who believes personal service is still valued?",3]]},
+{topic:"Four people talk about keeping fit.",p:[["Minh","I joined a gym near my office last year because it was on special offer, but I hardly ever go. After work I'm too tired, and the machines are always busy at six o'clock. I'm thinking of cancelling my membership and exercising at home instead."],["Emma","Running is the only exercise I've ever stuck with. It's free, and I can do it whenever I like without booking a class. I run in the park every morning before breakfast, which clears my head and gives me energy for the rest of the day."],["Carlos","I used to hate exercise until a colleague invited me to join a local football team. Now I look forward to our matches every Sunday. Playing with others keeps me motivated, and I've made some great friends through the club."],["Mei","After sitting at a computer for ten hours a day, I started getting terrible back pain. My doctor advised me to try swimming twice a week. It felt difficult at first, but after three months my back is much better and I sleep more deeply."]],q:[["Who started exercising because of a health problem?",3],["Who likes the flexibility of their chosen activity?",1],["Who plans to stop going to a fitness centre?",0],["Who enjoys the social side of exercising?",2],["Who says exercise helps them feel ready for the day?",1],["Who complains about crowded facilities?",0],["Who noticed an improvement in their sleep?",3]]},
+{topic:"Four people talk about cooking at home.",p:[["Trang","I love cooking dinner for my family every evening. It helps me relax after a stressful day at the office, and I know exactly what ingredients go into our meals. Even though washing up takes time, I wouldn't swap home-cooked food for takeaways."],["Oliver","I live alone, so cooking a proper meal often feels like too much effort. Half the vegetables I buy go bad before I can use them. Most weekdays I end up heating a ready meal in the microwave and save real cooking for weekends."],["Sofia","Since food prices went up, I've started preparing my own lunches instead of eating out. I cook big batches of pasta or soup on Sunday and freeze them in boxes. It takes a couple of hours, but I save a fortune every month."],["Daniel","I never learned to cook until I moved abroad for university. At first I burned almost everything, so I started following short recipes online. Now I really enjoy trying dishes from different countries, and my flatmates often ask me to cook for them."]],q:[["Who cooks in advance to save money?",2],["Who finds cooking a good way to unwind after work?",0],["Who has trouble using up fresh food in time?",1],["Who learned to cook with the help of online recipes?",3],["Who likes having control over what goes into their meals?",0],["Who finds cooking for one person too much trouble?",1],["Who enjoys making dishes from around the world?",3]]}
+];
+const R4=[
+{title:"The rise of urban gardening",x:"Gardening as a career",p:[["A growing trend in cities","In many cities around the world, people are turning roofs, balconies and empty lots into small gardens. Twenty years ago this was rare, but today almost every large city has dozens of community gardens."],["Fresh food on the doorstep","For many gardeners, the main reason is food. Vegetables grown a few metres from the kitchen are fresher than those that have travelled hundreds of kilometres, and they are often cheaper too."],["Bringing people together","Gardens also change the way neighbours relate to one another. People who lived on the same street for years without speaking now meet every weekend to plant, water and share their harvest."],["Good for the environment","Scientists point out environmental benefits as well. Plants cool the air in summer, absorb rainwater that would otherwise flood the streets, and provide homes for bees and birds."],["A hidden danger underground","However, urban gardening is not without problems. Soil in cities can contain harmful chemicals from old factories or traffic, so gardeners often need to test it or bring in clean soil."],["Competing for land","Space is another challenge. Land in city centres is expensive, and some gardens have been closed when owners decided to sell the land to builders."],["Official support","Despite these difficulties, many city councils now support the movement. Some offer free seeds and training, while others include gardens in plans for new housing."]]},
+{title:"Why we sleep",x:"Dreams and their meaning",p:[["A long-standing mystery","We spend about a third of our lives asleep, yet for centuries scientists knew very little about why. Only in the last fifty years have new technologies allowed researchers to study the sleeping brain."],["Sorting the day's memories","One important discovery is that the brain is far from inactive at night. During certain stages of sleep, it organises the information collected during the day and stores important memories."],["Time for the body to recover","Sleep also helps the body repair itself. Muscles recover after exercise, and the immune system produces substances that fight infection."],["The cost of a bad night","Not getting enough sleep has clear effects. After just one bad night, people find it harder to concentrate, make more mistakes and become more easily annoyed."],["Long-term health risks","Over a longer period, the risks become more serious. Studies link regular lack of sleep with heart disease, weight gain and depression."],["Technology keeps us awake","Modern lifestyles make good sleep harder. Bright screens late in the evening confuse the body's natural clock, and many people check work emails in bed."],["Small steps to better rest","Experts suggest simple changes: going to bed at the same time every night, keeping the bedroom dark and cool, and putting phones away an hour before sleeping."]]},
+{title:"The four-day working week",x:"Why office workers dislike Mondays",p:[["An old idea returns","The idea of working four days instead of five is not new. It was discussed as early as the 1950s, but only recently have companies in several countries started to test it seriously."],["How the trials worked","In most trials, staff kept the same salary but worked around thirty-two hours a week. Companies measured productivity, sick days and staff happiness before and after the change."],["Surprising results","The results surprised many managers. In most companies, productivity stayed the same or even rose, because staff wasted less time in long meetings and focused better."],["Happier and healthier staff","Employees reported less stress and better sleep. Many said they used the extra day for family, exercise or hobbies, and fewer took time off sick."],["Not for every industry","However, the model is harder to apply in some sectors. Hospitals, shops and restaurants need staff every day, so a shorter week would mean hiring more people."],["Concerns about cost","Critics also point out that if a company has to hire extra workers to cover the fifth day, its costs will increase, which small businesses may not be able to afford."],["What happens next","Despite these concerns, most companies in the trials decided to keep the four-day week, and governments in several countries are now considering new laws to support it."]]},
+{title:"Learning to speak a second language",x:"The best language schools in the world",p:[["Children versus adults","It is often said that children learn languages more easily than adults. While young children often achieve a better accent, adults can actually learn grammar and vocabulary faster, because they can think about rules."],["The importance of listening","Many experts believe that listening is the foundation of speaking. Learners who listen to a lot of natural English, such as podcasts or films, find it easier to produce correct sentences later."],["Fear of mistakes","One of the biggest barriers for adult learners is fear. Many are so worried about making mistakes that they stay silent, which means they never get the practice they need."],["Learning in chunks","Instead of learning single words, successful learners often memorise whole phrases, such as 'as far as I know'. These chunks can be used immediately and make speech sound more natural."],["Little and often","Research also shows that studying for twenty minutes every day is more effective than studying for three hours once a week, because the brain needs repetition to store information."],["Technology as a tool","Apps and online tutors have made practice more accessible than ever. However, technology works best as a support for real conversation, not as a replacement for it."],["Setting clear goals","Finally, learners who set specific goals, such as passing an exam by a certain date, tend to stay motivated longer than those who simply want to 'get better'."]]}
+];
+const L1=[
+{t:[["W","Hi, this is Anna. I'm calling about dinner tomorrow. I know we said seven o'clock, but I finish work late, so can we meet at half past eight instead? Let me know."]],q:"What time does Anna want to meet?",o:["7:00","7:30","8:30"],a:2},
+{t:[["M","Attention, passengers. The train to Manchester will now leave from platform six, not platform two. Platform two is closed for repairs."]],q:"Which platform does the train leave from?",o:["Platform 2","Platform 6","Platform 12"],a:1},
+{t:[["M","Did you buy the blue jacket in the end?"],["W","No, it was too expensive. I got a black one instead, and it was half price."]],q:"What did the woman buy?",o:["A blue jacket","A black jacket","Nothing"],a:1},
+{t:[["W","Hello, this is the dentist's office. Your appointment on Thursday has been cancelled because Doctor Lee is ill. Please call us to book a new time on Friday or next Monday."]],q:"Why is the appointment cancelled?",o:["The dentist is ill","The office is closed","The patient called"],a:0},
+{t:[["W","How do you usually get to work?"],["M","I used to drive, but parking is so expensive now. These days I cycle when it's dry and take the bus when it rains."]],q:"How does the man travel when it rains?",o:["By car","By bike","By bus"],a:2},
+{t:[["W","Thanks for calling City Museum. We're open from ten until six, Tuesday to Sunday. On Mondays the museum is closed. Entry is free for children under twelve."]],q:"When is the museum closed?",o:["Monday","Tuesday","Sunday"],a:0},
+{t:[["M","I'd like to send this parcel to Australia."],["W","Standard delivery takes ten days and costs fifteen pounds. Express takes three days, but it's thirty-five."],["M","I'll take the cheaper one, please."]],q:"How much does the man pay?",o:["£15","£30","£35"],a:0},
+{t:[["W","Hi Tom, it's Kate. I've left my keys in your car. Could you bring them to the gym tonight? I'll be there from six. Please don't take them to my house, because nobody's home."]],q:"Where should Tom take the keys?",o:["Kate's house","The gym","Kate's office"],a:1},
+{t:[["W","Good morning. I'd like to book a table for four on Saturday evening, please."],["M","I'm sorry, Saturday is full. We have a table on Friday at eight, or Sunday at seven."],["W","Sunday at seven is perfect."]],q:"When will the woman eat at the restaurant?",o:["Saturday","Friday","Sunday"],a:2},
+{t:[["M","Hi Linda, it's Paul. I'm afraid I can't come to the cinema tonight. My boss has asked me to finish a report. How about tomorrow instead? Call me back."]],q:"Why can't Paul go to the cinema?",o:["He is ill","He has to work","He has no money"],a:1},
+{t:[["W","Welcome to the tour. We'll start at the cathedral, then walk to the old market. After lunch, we'll take a boat trip on the river and finish at the castle at around five."]],q:"What will the group do after lunch?",o:["Visit the cathedral","Take a boat trip","Go to the market"],a:1},
+{t:[["M","Excuse me, how do I get to the post office?"],["W","Go straight on until you reach the traffic lights, then turn left. It's opposite the bank, next to a small café."]],q:"Where is the post office?",o:["Next to the bank","Opposite the bank","Next to the traffic lights"],a:1},
+{t:[["W","How was your weekend?"],["M","Well, I planned to go hiking, but it rained all day on Saturday, so I stayed in and watched films. On Sunday I helped my parents paint their kitchen."]],q:"What did the man do on Saturday?",o:["Went hiking","Watched films","Painted a kitchen"],a:1},
+{t:[["W","Attention, shoppers. Our store will close in fifteen minutes. Please take your items to the checkout. Today only, all winter coats are thirty percent off."]],q:"What is on sale today?",o:["Winter coats","Shoes","Everything in the store"],a:0},
+{t:[["M","What would you like for your birthday?"],["W","Well, I don't really need any more clothes or books. I'd love some concert tickets, though. My favourite band is playing next month."]],q:"What does the woman want for her birthday?",o:["Clothes","Books","Concert tickets"],a:2},
+{t:[["M","Hello, this is a message for Ms Hoa from Green Bank. Your new card is ready. You can collect it from our city centre branch any weekday between nine and four. Please bring your passport."]],q:"What should Ms Hoa bring?",o:["Her old card","Her passport","A letter from the bank"],a:1}
+];
+const L2=[
+{topic:"Four people talk about their favourite holiday.",sp:["Last year I went camping in the mountains with my brother. We had no phone signal for a week, which I thought I would hate. Actually, it was wonderful to be completely disconnected.","I went to Rome on a tour. The guide was brilliant and knew everything about history, but there were forty people in the group, so we were always waiting for someone.","My best holiday was at home, believe it or not. I took two weeks off, read books, and visited places in my own city that I'd never seen. It cost almost nothing.","We booked a beach hotel in Thailand. The photos online looked amazing, but the hotel was next to a building site, so it was noisy all day. The beach itself was beautiful, though."],st:["The place was different from what was advertised.","Being without technology was a nice surprise.","Travelling in a large group was frustrating.","It was a cheap break.","The weather spoiled the trip.","They want to go back next year."],a:[1,2,3,0]},
+{topic:"Four people talk about how they learned a new skill.",sp:["I learned to play the guitar from online videos. They're free, and I could watch the difficult parts again and again until I got them right.","I joined a dance class with my wife. To be honest, I only went because she wanted to, but now I'm the one who never misses a lesson.","I taught myself to code at night after work. It was exhausting, and I nearly gave up many times, but I got my first programming job last month.","My grandmother taught me how to sew. She was very patient, even though I broke her machine twice in the first week!"],st:["They could repeat the lessons as often as needed.","They started unwillingly but became enthusiastic.","The effort led to a new career.","A family member was their teacher.","The course was too expensive.","They learned together with colleagues."],a:[0,1,2,3]},
+{topic:"Four people talk about their first job.",sp:["My first job was in a fast food restaurant when I was sixteen. The pay was terrible, but I learned how to stay calm when there were long queues of hungry customers.","I started as an assistant in a bank. My manager gave me lots of responsibility from the first week, and that's how I grew so quickly. I'm still at the same bank fifteen years later.","My first job was teaching English in Japan. I didn't speak a word of Japanese, so at first even buying food was a challenge. But I made friends for life there.","I worked for my uncle's building company during the summer holidays. It was hard physical work in the heat, and I realised I wanted a job where I could sit in an office!"],st:["It taught them to cope under pressure.","They have never changed employer.","They had to deal with a language barrier.","It showed them what kind of work they didn't want.","They were dismissed after a few months.","They found the job through a website."],a:[0,1,2,3]},
+{topic:"Four people talk about their neighbours.",sp:["My neighbours have a dog that barks every night. I've spoken to them twice, politely, but nothing has changed. I'm thinking of writing to the building manager.","When I broke my leg last year, the old lady next door brought me soup every day for a month. I'll never forget her kindness.","I honestly don't know my neighbours at all. Everyone in our building is busy, and we just say hello in the lift. It's a bit sad, really.","Our street has a group chat, and we organise a big party every summer. Everyone brings food, and the children play together until late."],st:["Their community is very social.","A neighbour helped them when they were unwell.","A noise problem has not been solved.","They rarely interact with people nearby.","They are planning to move house.","They had an argument about parking."],a:[2,1,3,0]}
+];
+const L3=[
+{topic:"A man and a woman talk about a new shopping centre.",t:[["W","Have you been to the new shopping centre yet?"],["M","Yes, I went on Saturday. It's huge, but honestly I think the town didn't need it. The small shops on the high street will lose customers."],["W","I see your point, but it's created hundreds of jobs. My cousin works there now."],["M","That's true. The jobs are a good thing, I agree."],["W","And the parking is free, which is great, because parking in the centre costs a fortune."],["M","Maybe, but the traffic on the main road is terrible now. It took me forty minutes to get home."],["W","I haven't noticed that. I usually take the bus."]],st:["The shopping centre will hurt small businesses.","The new jobs are a benefit.","Free parking is an advantage.","Traffic has become a problem."],a:[0,2,1,0]},
+{topic:"Two parents talk about online lessons for their daughter.",t:[["M","Our daughter's school wants to move some lessons online. What do you think?"],["W","I'm not keen. She already spends too much time looking at screens."],["M","I know, I worry about that too. But online lessons mean she can study at her own speed."],["W","Maybe. But she needs to be with other children. Learning to get on with people is part of school."],["M","Well, they'll only do one day a week online, so she'll still see her friends every other day."],["W","Hmm. I suppose one day a week is acceptable. Let's try it and see."]],st:["Children use screens too much.","Online lessons let students work at their own pace.","Social contact is an important part of school.","A limited amount of online learning is acceptable."],a:[2,0,1,2]},
+{topic:"Two colleagues talk about a team-building trip.",t:[["M","Did you see the email about the team-building trip to the beach?"],["W","Yes. Honestly, I think it's a waste of money. The company could just give us a bonus instead."],["M","I don't agree. Spending time together outside the office really helps people work better as a team."],["W","Maybe, but it's on a Saturday. I don't like giving up my weekend for work."],["M","Yes, the date is a problem. I'd prefer a weekday too."],["W","At least the hotel looks lovely."],["M","It does. The photos look amazing."]],st:["The money should be spent differently.","The trip will improve teamwork.","Having it at the weekend is a bad idea.","The hotel looks attractive."],a:[1,0,2,2]},
+{topic:"A couple talk about getting a pet.",t:[["W","The children keep asking for a dog. What do you think?"],["M","I'd love a dog, actually. It would get us all outside more, walking every day."],["W","That's true, but who's going to walk it when it's raining? The kids will lose interest in a month."],["M","Hmm, you might be right about that. Children often do."],["W","And our flat is quite small. A big dog wouldn't be happy here."],["M","We could get a small dog, though. Or even a cat. Cats don't need walking."],["W","A cat. That's not a bad idea, actually."]],st:["A dog would make the family more active.","The children may soon stop caring for the pet.","The flat may be too small for some animals.","A cat could be a good choice."],a:[2,2,1,2]}
+];
+const L4=[
+{topic:"A talk about the history of coffee.",t:[["M","Today I want to talk about the history of coffee. Many people think coffee came from South America, because Brazil is now the biggest producer. In fact, the coffee plant comes from Ethiopia, in East Africa. From there, it spread to Yemen, where people first made the drink we know today, around the fifteenth century. Coffee houses then appeared in cities like Istanbul, and later in London, where they became places to discuss business and politics. Some historians even say that modern newspapers and insurance companies started in these coffee houses, because so much information was shared there."]],q:[["Where did the coffee plant originally come from?",["Brazil","Ethiopia","Yemen"],1],["What is the speaker's main point about coffee houses?",["They were mainly places to relax with friends.","They helped business and news to develop.","They were only popular in Istanbul."],1]]},
+{topic:"A manager talks to staff about meeting rooms.",t:[["W","Good morning, everyone. As you know, we've had lots of complaints about the meeting rooms. People book them and then don't use them, so others can't find a room when they need one. From next month, if you book a room and don't arrive within fifteen minutes, the booking will be cancelled automatically. We're not doing this to punish anyone. We simply want to make sure the rooms are used fairly. We'll review the system after three months, so please send me your comments."]],q:[["What is the problem with the meeting rooms?",["There are too few rooms.","Rooms are booked but left empty.","The rooms are too small."],1],["How does the speaker see the new system?",["As a way to punish staff.","As final and unable to change.","As a fair solution, open to feedback."],2]]},
+{topic:"A scientist talks about bees.",t:[["M","Bees are much more important than most people realise. About a third of the food we eat depends on insects like bees to carry pollen from one flower to another. Without them, fruits such as apples and strawberries would become rare and expensive. Sadly, bee numbers have fallen in many countries. Scientists believe the main causes are chemicals used on farms and the loss of wild flowers. But there is good news: ordinary people can help. Even a small balcony with a few flowering plants can give bees the food they need."]],q:[["According to the speaker, why have bee numbers fallen?",["Cold weather and disease.","Farm chemicals and fewer wild flowers.","Too many beekeepers."],1],["What is the speaker's attitude at the end?",["Hopeful","Angry","Uninterested"],0]]},
+{topic:"A radio presenter talks about a local festival.",t:[["W","This weekend, the annual Lantern Festival returns to the old town. The event starts on Friday evening with a parade along the river, and continues until Sunday night. This year, organisers have decided to ban cars from the old town completely during the festival, so visitors are asked to use the free shuttle buses from the main bus station. Tickets for the workshops, where you can make your own lantern, sold out within a day, but most other events are free. If you're planning to go on Saturday, be prepared for big crowds, as that's always the busiest night."]],q:[["How should visitors travel to the festival?",["By car","By free shuttle bus","By boat along the river"],1],["What does the speaker say about Saturday?",["It is the quietest day.","Workshop tickets are still available.","It will be very crowded."],2]]},
+{topic:"A university lecturer gives advice to new students.",t:[["M","Welcome, everyone. Many first-year students believe the key to success is studying for as many hours as possible. In my experience, that's not true. The students who do best are the ones who manage their time well and take regular breaks. They also ask for help early when they don't understand something, instead of waiting until the exam. My door is always open, so please don't be shy. And finally, remember that university is not only about grades. Join a club, make friends, and enjoy these years."]],q:[["According to the speaker, what do successful students do?",["Study for very long hours.","Organise their time and rest regularly.","Avoid asking questions."],1],["What is the speaker's main message at the end?",["Grades are the only thing that matters.","Students should balance study with social life.","Students should not join clubs in the first year."],1]]},
+{topic:"An expert talks about plastic in the ocean.",t:[["W","Every year, millions of tonnes of plastic end up in our oceans. Most of it does not come from ships, as many people think, but from rivers that carry waste from cities into the sea. Over time, plastic breaks into tiny pieces called microplastics, which fish eat, and which can eventually end up on our plates. Cleaning the ocean is extremely difficult, so the most effective solution is to stop plastic reaching the water in the first place. That means better waste collection, especially in fast-growing cities, and using less single-use plastic in our daily lives."]],q:[["Where does most ocean plastic come from?",["Ships","Rivers carrying city waste","Fishing boats"],1],["What does the speaker think is the best solution?",["Cleaning the ocean","Eating less fish","Preventing plastic from reaching the sea"],2]]}
+];
+const W=[
+{club:"Câu lạc bộ du lịch (Travel club)",p1:["What's your favourite place to visit?","How do you usually travel?","Who do you travel with?","What do you always pack?","When is your next holiday?"],m1:["Hoi An","By motorbike","My best friends","Comfortable shoes","Next summer"],p2:"Tell us about the last trip you took.",m2:"Last month I went to Ha Long Bay with my family. We stayed on a boat for one night and swam in the sea. The views were amazing.",p3:["Hi! Do you prefer travelling to the countryside or to big cities? Why?","What do you think about travelling alone?","Some people say holidays are too expensive these days. What can people do to save money?"],m3:["I prefer the countryside because it is quiet and the air is much cleaner. In big cities I always feel tired because of the traffic and noise. Walking in nature helps me relax and forget about work.","I think travelling alone is a great experience, although it can be a little risky. You can choose your own plans and meet new people more easily. However, you should always tell your family where you are going.","In my opinion, people can save a lot by travelling outside the holiday season, when flights and hotels are cheaper. They can also stay in homestays and eat at local markets instead of expensive restaurants."],p4:"Dear member,\nWe are sorry to inform you that next month's trip to Da Lat has been cancelled because the hotel has closed for renovation. Members can choose a full refund or a trip to Hoi An at a later date. Please tell us what you would like to do.\nThe Travel Club Manager",m4a:"Hi Nam,\nBad news! The Da Lat trip has been cancelled because the hotel is closed for repairs. I'm so disappointed, because I'd already asked for days off work. I think I'll choose the Hoi An trip instead. Do you want to come too?\nLove, Mai",m4b:"Dear Sir or Madam,\nI am writing in response to your email about the cancellation of the trip to Da Lat. I must say I was very disappointed to hear the news, as I had already arranged time off work and bought new equipment for the trip. However, I understand that the situation was out of your control.\nI would prefer to join the trip to Hoi An rather than receive a refund. Could you please let me know the exact dates as soon as possible, so that I can request leave from my employer? I would also appreciate it if you could inform members earlier in future, as some of us need time to make plans.\nThank you for your help.\nYours faithfully,\nTran Mai"},
+{club:"Câu lạc bộ thể thao (Sports club)",p1:["What sport do you like?","How often do you exercise?","Where do you usually exercise?","Who do you exercise with?","What time do you get up?"],m1:["Badminton","Three times a week","In the park","My colleagues","At six o'clock"],p2:"Tell us why you joined the club.",m2:"I joined the club because I want to get fit and meet people who enjoy sport. I sit at a desk all day, so I really need more exercise.",p3:["Is it better to exercise alone or in a team?","Should schools give students more PE lessons?","What's the best way to stay healthy if you are very busy?"],m3:["I prefer exercising in a team because it is more fun and motivating. When I play football with friends, I try harder and never want to stop early. Exercising alone can be boring, especially at the gym.","Yes, I believe schools should offer more PE lessons. Many students spend all day sitting in classrooms and then sit in front of screens at home. Regular exercise would make them healthier and help them concentrate better.","If you are very busy, you can still make small changes. For example, take the stairs instead of the lift, walk short distances and do a ten-minute workout at home. Eating healthy food is also important."],p4:"Dear members,\nFrom next month, the gym will close at 8 p.m. instead of 10 p.m., and the monthly fee will increase by 10%. We will use the extra money to buy new equipment.\nThe Sports Club Manager",m4a:"Hi Lan,\nHave you seen the gym's email? They're closing at 8 p.m. now, and the fee is going up! I'm really annoyed, because I can only go after work at seven. New machines are nice, but I might look for another gym. What about you?\nTuan",m4b:"Dear Manager,\nI am writing about the changes to the gym's opening hours and fees that were announced last week. While I appreciate your plan to buy new equipment, I am concerned about the earlier closing time.\nLike many members, I work until six o'clock, so I usually arrive at the gym around seven. If it closes at 8 p.m., I will only have one hour to exercise, which is not enough.\nI would like to suggest that the gym stays open until 10 p.m. at least three days a week. Alternatively, you could offer a cheaper membership for people who can only come in the evening. I hope you will consider these ideas, as I would like to remain a member.\nYours faithfully,\nNguyen Tuan"},
+{club:"Câu lạc bộ nấu ăn (Cooking club)",p1:["What's your favourite food?","Who cooks in your family?","What did you eat for breakfast?","What drink do you like?","Where do you buy food?"],m1:["Pho","My mother","Bread and eggs","Iced coffee","At the market"],p2:"Describe a dish from your country.",m2:"Pho is a famous Vietnamese noodle soup. It is made with beef or chicken, rice noodles and fresh herbs. People usually eat it for breakfast, and it is delicious.",p3:["Do you think fast food should be banned near schools?","Is it important for children to learn to cook?","Why do you think cooking programmes on TV are so popular?"],m3:["I don't think fast food should be completely banned, but there should be fewer fast food shops near schools. Children often choose unhealthy food because it is cheap and easy. Schools should offer better meals instead.","Yes, it's very important. Learning to cook helps children understand what healthy food is, and it makes them more independent. When they leave home for university, they won't need to eat instant noodles every day!","I think they are popular because they are relaxing and fun to watch. Many shows have exciting competitions, and viewers can also learn new recipes. People enjoy seeing beautiful food even if they never cook it themselves."],p4:"Dear member,\nThe club is planning an international food festival next month. Because we have so many members, each member can only bring one guest, and there will be an entry fee of 100,000 VND per person. We would welcome your suggestions for the festival.\nThe Cooking Club Manager",m4a:"Hi Ha,\nGuess what? The cooking club is having an international food festival next month! The bad news is that we can only bring one guest each, and tickets are 100,000 VND. I wanted to bring you and my sister. Shall we go together?\nLinh",m4b:"Dear Festival Organiser,\nThank you for your email about the international food festival. I think it is a wonderful idea, and I am looking forward to taking part. However, I would like to make a few suggestions.\nFirstly, limiting each member to one guest seems a little strict. Perhaps the festival could be held over two days, or in a bigger venue, so that members can bring their families. Secondly, I understand the need for an entry fee, but it might be fairer to make it free for children under twelve. Finally, it would be great to have short cooking demonstrations, where members show how to prepare dishes from different countries. I would be happy to help organise this.\nYours faithfully,\nPham Linh"},
+{club:"Câu lạc bộ đọc sách (Book club)",p1:["What kind of books do you like?","When do you usually read?","Where do you buy books?","Who is your favourite writer?","How many books do you read a month?"],m1:["Detective stories","Before bed","Online","Nguyen Nhat Anh","Two books"],p2:"Tell us about a book you read recently.",m2:"I recently read a novel about a young woman who moves to Tokyo for work. The story was moving, and I liked the way it described city life.",p3:["Do you prefer paper books or e-books? Why?","Should films be made from popular novels?","How can parents encourage children to read more?"],m3:["I prefer paper books because I love the feeling of turning the pages, and they don't hurt my eyes. However, e-books are useful when I travel, because I can carry hundreds of books on one small device.","I think it's a good idea, because films can introduce stories to people who don't usually read. However, films often change important parts of the story, so I always try to read the book first.","Parents should read with their children every evening from an early age. They can also take them to libraries and let them choose their own books. Most importantly, parents should set a good example by reading themselves."],p4:"Dear member,\nWe regret to tell you that the club can no longer use the meeting room at the city library. From next month, meetings will take place online every Thursday at 9 p.m. We would like to hear your opinion about this change.\nThe Book Club Manager",m4a:"Hi Hoa,\nDid you read the club's email? Meetings are moving online, at 9 p.m.! I'm quite sad, because I love chatting with everyone over tea at the library. Online just isn't the same. Maybe we could meet at a café before the calls?\nMinh",m4b:"Dear Manager,\nI am writing in response to your email about the change to our meetings. I understand that losing the library room was not the club's decision, and I appreciate your efforts to keep the club running.\nHowever, I have some concerns about the new arrangement. Firstly, 9 p.m. is rather late for members with young children or early jobs. Secondly, I believe that discussing books face to face is one of the main reasons people join the club, and online meetings may feel less personal.\nI would like to suggest that we look for another venue, such as a community centre or a quiet café, which might offer a room at a low price. If this is not possible, perhaps online meetings could start at 8 p.m. instead.\nYours faithfully,\nLe Minh"},
+{club:"Câu lạc bộ tình nguyện (Volunteer club)",p1:["Why do you want to volunteer?","What skills do you have?","How much free time do you have?","Where do you live?","Have you volunteered before?"],m1:["To help others","Teaching and cooking","Weekends only","In Da Nang","Yes, once"],p2:"Tell us about the kind of volunteer work you would like to do.",m2:"I would like to teach English to children in poor areas. I enjoy working with kids, and I believe education can really change their future.",p3:["Should volunteer work be compulsory for students?","What is the biggest problem in your city?","Should companies give staff time off to volunteer?"],m3:["I don't think it should be compulsory, because people should help others because they want to. However, schools could encourage students by offering short projects, so they can discover how rewarding volunteering is.","In my city, the biggest problem is traffic. The roads are too crowded at rush hour, which causes pollution and stress. I think the government should invest more in buses and a metro system.","Yes, I think it's a great idea. Volunteering helps the community, and it also makes employees happier and more loyal. Some companies already give staff one or two paid days a year for this."],p4:"Dear volunteer,\nThank you for joining us. Unfortunately, because of a lack of funding, we can no longer provide free lunch or transport for volunteers at weekend events. Volunteers will need to arrange their own travel to events outside the city.\nThe Volunteer Club Manager",m4a:"Hi Khoa,\nDid you get the email from the club? They're stopping free lunches and transport! I don't mind bringing my own lunch, but getting to events outside the city will be hard without a motorbike. Can I travel with you?\nThanks, An",m4b:"Dear Manager,\nThank you for your email about the changes to lunch and transport for volunteers. I fully understand that the club has limited funding, and I am happy to bring my own lunch to events.\nHowever, I am worried about the transport arrangement. Many volunteers are students who do not own a car or motorbike, and some of the events outside the city are difficult to reach by public transport. As a result, fewer people may be able to take part.\nI would like to suggest two possible solutions. Firstly, the club could organise car-sharing, so that volunteers with vehicles can give lifts to others. Secondly, you could ask local businesses to sponsor a minibus for larger events. I would be glad to help contact sponsors.\nYours faithfully,\nVo An"}
+];
+const S=[
+{p1:["Please tell me about your family.","What do you usually do at the weekend?","Describe the area where you live."],ph2:"Một nhóm bạn trẻ ngồi ăn tối ngoài trời trong công viên, trên cao có dây đèn, mọi người đang cười nói.",q2:["Describe this picture.","Tell me about a time you ate a meal outdoors.","Do you prefer eating at home or in restaurants? Why?"],ph3:["Ảnh 1: Một người đàn ông lớn tuổi đọc sách giấy trên ghế bành cạnh cửa sổ.","Ảnh 2: Một cô gái đọc sách trên máy tính bảng khi đứng trên tàu điện."],q3:["Tell me what you see in the two pictures.","Which is better: paper books or e-books? Why?","Why do you think fewer young people read books today?"],ph4:"Một người đang đứng trên sân khấu nhận cúp, khán giả vỗ tay.",q4:["Tell me about a time you achieved something important.","How did you feel?","Do you think competition is good for young people?"],m4:"One of my proudest moments was when I passed my university entrance exam. I had studied every evening for almost a year, and I gave up a lot of free time. When I saw my result, I felt incredibly relieved and proud, and my parents were very happy too. In my opinion, competition can be good for young people, because it motivates them to work hard and set goals. However, too much pressure can cause stress, so I think schools should also teach students that failure is a normal part of learning."},
+{p1:["What do you do? Do you work or study?","What kind of weather do you like?","Tell me about your favourite food."],ph2:"Một gia đình ba người đang trồng cây rau trong khu vườn sau nhà, đứa trẻ cầm bình tưới.",q2:["Describe this picture.","Tell me about the last time you spent time in nature.","Why do some people enjoy gardening?"],ph3:["Ảnh 1: Một con phố đông đúc giờ cao điểm, rất nhiều xe máy.","Ảnh 2: Một con đường làng yên tĩnh, có người đạp xe giữa cánh đồng."],q3:["Tell me what you see in the two pictures.","Would you rather live in a city or in the countryside? Why?","How might cities change in the future?"],ph4:"Một người ngồi học một mình đến khuya bên bàn, có laptop và chồng sách.",q4:["Tell me about a time when you had to learn something difficult.","How did you deal with it?","Is it better to learn alone or with other people?"],m4:"Last year I had to learn Excel for my new job, and at first it was really difficult, because I had never used formulas before. To deal with it, I watched short video tutorials every evening and practised with real data from work. I also asked a colleague to check what I had done. After about two months I felt much more confident. I think learning alone is good for concentration, but learning with others is more motivating, and you can get help when you are stuck. So the best way is probably a mix of both."},
+{p1:["What's your favourite way to relax?","Tell me about a friend you often meet.","What did you do last weekend?"],ph2:"Một hàng dài người xếp hàng trước quầy cà phê vào buổi sáng sớm.",q2:["Describe this picture.","Tell me about your favourite café or place to meet friends.","Why do people enjoy drinking coffee with others?"],ph3:["Ảnh 1: Học sinh ngồi học trong lớp học truyền thống, giáo viên viết lên bảng.","Ảnh 2: Một học sinh học trực tuyến ở nhà trước màn hình máy tính."],q3:["Tell me what you see in the two pictures.","Which type of learning do you prefer? Why?","How will technology change education in the future?"],ph4:"Một bạn trẻ đang giúp một cụ già qua đường.",q4:["Tell me about a time you helped someone.","How did it make you feel?","Why is it important for people to help others in their community?"],m4:"A few months ago I saw an old man who had dropped his shopping bags in the street, so I stopped, helped him pick everything up and carried the bags to his house. He was really grateful, and it made me feel happy for the rest of the day. I believe helping others is important, because it makes a community stronger and safer. If everyone helps a little, people feel less lonely, and when we need help ourselves, others will be there for us."},
+{p1:["Tell me about your hometown.","What do you like to do in the evening?","Describe your best friend."],ph2:"Một người đàn ông đang chạy bộ trong công viên vào buổi sáng, đeo tai nghe.",q2:["Describe this picture.","Tell me about the kind of exercise you do.","Why don't some people exercise regularly?"],ph3:["Ảnh 1: Một gia đình đông người ăn tối cùng nhau quanh bàn ở nhà.","Ảnh 2: Một người ăn tối một mình trước máy tính ở văn phòng."],q3:["Tell me what you see in the two pictures.","Why is it important for families to eat together?","How have people's eating habits changed in recent years?"],ph4:"Một người đứng ở sân bay với vali, đang nhìn bảng giờ bay.",q4:["Tell me about a memorable journey you have taken.","What made it special?","Do you think travelling abroad is important for young people?"],m4:"The most memorable journey I have taken was a trip to Singapore with my colleagues two years ago. It was my first time travelling abroad, so I felt nervous but very excited at the airport. What made it special was how clean and organised the city was, and trying food from so many different cultures in one place. I think travelling abroad is very important for young people, because it opens their minds and helps them become more independent. It also gives them a chance to use foreign languages in real situations."},
+{p1:["What do you usually do on your birthday?","What kind of music do you like?","Tell me about your daily routine."],ph2:"Một nhóm tình nguyện viên đang nhặt rác trên bãi biển.",q2:["Describe this picture.","Tell me about a time you did something to help the environment.","Why do some people not care about the environment?"],ph3:["Ảnh 1: Một người mua sắm ở chợ truyền thống, đang mặc cả với người bán rau.","Ảnh 2: Một người mua sắm trong siêu thị lớn, đẩy xe đẩy hàng."],q3:["Tell me what you see in the two pictures.","Where do you prefer to go shopping? Why?","Do you think traditional markets will disappear in the future?"],ph4:"Một người đang phát biểu trước nhiều người trong phòng họp.",q4:["Tell me about a time you had to speak in front of a group.","How did you prepare?","Why are some people afraid of public speaking?"],m4:"Last year I had to give a presentation about our sales results to the whole department, about thirty people. I was terrified, because I had never spoken in front of so many people before. To prepare, I wrote my main points on small cards and practised in front of a mirror every evening for a week. On the day, my voice shook a little at first, but I soon felt more relaxed. I think many people are afraid of public speaking because they worry about making mistakes and being judged by others. However, the more you practise, the easier it becomes."}
+];
+const NAMES={reading:["Điền từ vào câu","Sắp xếp câu","Nối ý kiến","Nối tiêu đề đoạn văn"],listening:["Nghe thông tin ngắn","Nối người nói","Ý kiến nam, nữ hay cả hai","Bài nói dài"],writing:["Trả lời 1–5 từ","Viết 20–30 từ","Trả lời 3 câu chat","Viết 2 email"],speaking:["Giới thiệu bản thân","Tả 1 bức ảnh","So sánh 2 bức ảnh","Nói 2 phút"]};
+const TH={L:[16,24,34,42],R:[16,26,38,46],W:[18,26,40,48],S:[16,26,41,48]};
+const SK=[["L","Listening"],["R","Reading"],["W","Writing"],["S","Speaking"]];
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("aptisb2."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("aptisb2."+k,JSON.stringify(v))}catch(e){}}};
+const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const now=new Date();
+const TODAY=dkey(now);
+const DAY=Math.floor(Date.UTC(now.getFullYear(),now.getMonth(),now.getDate())/864e5);
+const rng=seed=>{let s=Math.abs(seed)%2147483647||1;return()=>(s=s*16807%2147483647)/2147483647};
+const shuffle=(a,seed)=>{const r=rng(seed),b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(r()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+const hash=s=>{let h=7;for(const c of s)h=(h*31+c.charCodeAt(0))%2147483647;return h};
+const wc=s=>s.trim().split(/\s+/).filter(Boolean).length;
+const para=s=>s.split("\n").map(l=>`<p>${l}</p>`).join("");
+
+let shift=store.get("shift",{});
+let done=store.get("done",{});
+let log=store.get("log",[]);
+let drafts=store.get("drafts",{});
+let scores=store.get("scores",[]);
+const idx=(k,n)=>(((DAY+(shift[k]||0))%n)+n)%n;
+const part={reading:DAY%4+1,listening:(DAY+1)%4+1,writing:(DAY+2)%4+1,speaking:(DAY+3)%4+1};
+const TODAYP={...part};
+const TASKS=[["core","core","Core","10 câu ngữ pháp + 10 câu từ vựng"],["r","reading","Reading",""],["l","listening","Listening",""],["w","writing","Writing",""],["s","speaking","Speaking",""]];
+const TABS=[["core","Core"],["reading","Reading"],["listening","Listening"],["writing","Writing"],["speaking","Speaking"],["notebook","Sổ tay"],["scores","Điểm thi thử"]];
+let tab=location.hash.slice(1);if(tab==="phrases")tab="notebook";
+if(!TABS.some(t=>t[0]===tab))tab="core";
+
+function markDone(id){const a=done[TODAY]||[];if(!a.includes(id)){a.push(id);done[TODAY]=a;store.set("done",done)}renderTop()}
+function addLog(k,c,t){log.push({d:TODAY,k,c,t});if(log.length>400)log=log.slice(-400);store.set("log",log)}
+
+function renderTop(){
+  const wd=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"][now.getDay()];
+  $("#date").textContent=wd+", "+now.getDate()+"/"+(now.getMonth()+1);
+  const dn=done[TODAY]||[];
+  $("#tasks").innerHTML=TASKS.map(([id,tb,name,desc])=>{
+    const p=TODAYP[tb];const d=desc||("Phần "+p+": "+NAMES[tb][p-1]);
+    return `<div class="task${dn.includes(id)?" dn":""}"><div class="box">${dn.includes(id)?"✓":""}</div><div class="tn"><b>${name}</b><span>${d}</span></div><button class="go" data-go="${tb}" data-p="${p||""}">${dn.includes(id)?"Làm lại":"Làm"}</button></div>`}).join("");
+  let cells="";const end=new Date(now.getFullYear(),now.getMonth(),now.getDate());
+  const back=77+end.getDay();
+  for(let i=back;i>=0;i--){const d=new Date(end);d.setDate(end.getDate()-i);const n=(done[dkey(d)]||[]).length;cells+=`<div class="cell${n>=5?" l2":n?" l1":""}${i===0?" now":""}" title="${dkey(d)}: ${n}/5"></div>`}
+  for(let i=0;i<6-end.getDay();i++)cells+=`<div></div>`;
+  $("#grid").innerHTML=cells;
+  let st=0;const d=new Date(end);if(!(done[TODAY]||[]).length)d.setDate(d.getDate()-1);
+  while((done[dkey(d)]||[]).length){st++;d.setDate(d.getDate()-1)}
+  $("#streakTxt").textContent=st?"chuỗi "+st+" ngày":"";
+  const from=new Date(end);from.setDate(end.getDate()-6);const fk=dkey(from);
+  const acc=k=>{let c=0,t=0;for(const e of log)if(e.k===k&&e.d>=fk){c+=e.c;t+=e.t}return t?Math.round(c/t*100)+"%":"–"};
+  $("#stats").innerHTML=[[st+" ngày","chuỗi học liên tục"],[acc("core"),"Core, 7 ngày qua"],[acc("reading"),"Reading, 7 ngày qua"],[acc("listening"),"Listening, 7 ngày qua"]].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+}
+
+function mcq(items,start){return items.map((it,i)=>{const perm=shuffle(it[1].map((_,j)=>j),hash(it[0]));return `<div class="q" data-a="${it[2]}"><p class="qt"><b>${start+i+1}.</b> ${it[0]}</p><div class="opts">${perm.map(j=>`<button class="op" data-j="${j}">${it[1][j]}</button>`).join("")}</div>${it[3]?`<p class="ex" hidden>${it[3]}</p>`:""}</div>`}).join("")}
+const sel=(opts,a,lab)=>`<select class="gs" data-a="${a}" aria-label="${esc(lab||"Chọn đáp án")}"><option value="">Chọn…</option>${opts.map((o,j)=>`<option value="${j}">${o}</option>`).join("")}</select><span class="fix" hidden>${opts[a]}</span>`;
+const actions=(kind,key)=>`<div class="btns"><button class="btn pri" data-check="${kind}">Kiểm tra</button><button class="btn" data-redo="1">Làm lại</button><button class="btn" data-next="${key}">Đổi đề khác</button><span class="res" aria-live="polite"></span></div>`;
+const parts=k=>`<div class="parts">${NAMES[k].map((n,i)=>`<button class="pt${part[k]===i+1?" on":""}" data-part="${k}" data-p="${i+1}">Phần ${i+1}: ${n}${TODAYP[k]===i+1?" · hôm nay":""}</button>`).join("")}</div>`;
+
+let ordS={key:"",ord:[]};
+const PLAY={};const plays={};
+
+function vCore(){
+  const seed=DAY*7+(shift.core||0)*131;
+  const g=shuffle(G,seed).slice(0,10),v=shuffle(V,seed+3).slice(0,10);
+  return `<div class="head"><div><h2>Core: ngữ pháp và từ vựng</h2><p>Trong bài thi thật có 25 câu ngữ pháp và 25 câu từ vựng, làm trong 25 phút. Điểm Core dùng để xét khi bạn ở sát ngưỡng giữa hai bậc. Mỗi ngày ở đây có 20 câu, hãy cố làm xong trong 10 phút.</p></div></div>
+  <div class="sheet"><div class="ins">Chọn đáp án đúng cho mỗi câu, rồi bấm <b>Kiểm tra</b> để xem giải thích.</div><h3>Ngữ pháp</h3>${mcq(g,0)}<h3 style="margin-top:18px">Từ vựng</h3>${mcq(v,10)}${actions("core","core")}</div>`}
+
+function vReading(){
+  const p=part.reading;let body="",ins="";
+  if(p===1){const s=R1[idx("r1",R1.length)];let i=0;
+    const txt=s.t.replace(/\{(\d)\}/g,(_,n)=>{const g=s.g[+n];return sel(g[0],g[1],"Chỗ trống "+(+n+1))});
+    ins="Đọc đoạn văn ngắn và chọn từ đúng cho mỗi chỗ trống. Phần này kiểm tra ngữ pháp và từ vựng trong ngữ cảnh.";
+    body=`<div class="txt">${para(txt)}</div>`}
+  if(p===2){const n=idx("r2",R2.length),s=R2[n],key="r2-"+n+"-"+(shift.r2||0);
+    if(ordS.key!==key){let o=shuffle([0,1,2,3,4],DAY+n+7);if(o.every((x,i)=>x===i))o=[1,0,3,2,4];ordS={key,ord:o,graded:false}}
+    ins="Câu đầu tiên đã đúng vị trí. Dùng nút ↑ ↓ để sắp xếp 5 câu còn lại thành đoạn văn hợp lý. Gợi ý: để ý từ nối (First, Then, However, As a result) và đại từ (it, they, this).";
+    body=`<ol class="ord"><li class="fixed"><span><b>0.</b> ${s.f}</span><span></span></li>${ordS.ord.map((si,pos)=>`<li data-pos="${pos}"><span><b>${pos+1}.</b> ${s.s[si]}</span><span class="mv"><button data-mv="${pos},-1" aria-label="Lên"${pos===0||ordS.graded?" disabled":""}>↑</button><button data-mv="${pos},1" aria-label="Xuống"${pos===4||ordS.graded?" disabled":""}>↓</button></span></li>`).join("")}</ol>`}
+  if(p===3){const s=R3[idx("r3",R3.length)];const L="ABCD";const opts=s.p.map((x,i)=>L[i]+" – "+x[0]);
+    ins="Đọc ý kiến của 4 người. Với mỗi câu hỏi, chọn người phù hợp. Một người có thể được chọn nhiều lần.";
+    body=`<p><b>${s.topic}</b></p><div class="four">${s.p.map((x,i)=>`<div><b>${L[i]}. ${x[0]}</b><p>${x[1]}</p></div>`).join("")}</div>${s.q.map((q,i)=>`<div class="row"><span><b>${i+1}.</b> ${q[0]}</span><span>${sel(opts,q[1],q[0])}</span></div>`).join("")}`}
+  if(p===4){const n=idx("r4",R4.length),s=R4[n];const hs=shuffle(s.p.map(x=>x[0]).concat([s.x]),n*13+5);const L="ABCDEFGH";const opts=hs.map((h,i)=>L[i]+". "+h);
+    ins="Đọc bài dài và chọn tiêu đề phù hợp nhất cho mỗi đoạn. Có 8 tiêu đề cho 7 đoạn, nên sẽ thừa 1 tiêu đề. Đọc câu đầu và câu cuối mỗi đoạn để tìm ý chính, cẩn thận với từ khoá trùng lặp.";
+    body=`<h3>${s.title}</h3><ol class="hl" type="A">${hs.map(h=>`<li>${h}</li>`).join("")}</ol>${s.p.map((x,i)=>`<div class="para"><p><b>Đoạn ${i+1}.</b> ${x[1]}</p>${sel(opts,hs.indexOf(x[0]),"Tiêu đề đoạn "+(i+1))}</div>`).join("")}`}
+  return `<div class="head"><div><h2>Reading</h2><p>Bài thi thật gồm 4 phần, làm trong 35 phút, độ khó tăng dần. Ngưỡng B2 vào khoảng 38/50.</p></div></div>${parts("reading")}<div class="sheet"><div class="ins">${ins}</div>${body}${actions("reading","r"+p)}</div>`}
+
+function playBtn(key,lines){PLAY[key]=lines;const left=2-(plays[key]||0);return `<div class="play"><button class="btn pri" data-play="${key}"${left<=0?" disabled":""}>▶ Nghe (còn ${left} lần)</button><span class="note">Giống bài thi thật, mỗi đoạn được nghe tối đa 2 lần.</span></div>`}
+const trans=lines=>`<details class="tr" hidden><summary>Xem lời thoại</summary>${lines.map(([w,t])=>`<p><b>${w==="M"?"Man":w==="W"?"Woman":w}:</b> ${t}</p>`).join("")}</details>`;
+function vListening(){
+  const p=part.listening;let body="",ins="";const sh=shift["l"+p]||0;
+  if(p===1){const items=shuffle(L1,DAY*3+sh*17).slice(0,4);
+    ins="Nghe đoạn ngắn (tin nhắn thoại, thông báo, hội thoại) và chọn đáp án đúng. Chú ý số, giờ, địa điểm và những chỗ người nói đổi ý.";
+    body=items.map((it,i)=>{const key="l1-"+L1.indexOf(it)+"-"+sh;return `<div class="q" data-a="${it.a}"><p class="qt"><b>${i+1}.</b> ${it.q}</p>${playBtn(key,it.t)}<div class="opts">${it.o.map((o,j)=>`<button class="op" data-j="${j}">${o}</button>`).join("")}</div>${trans(it.t)}</div>`}).join("")}
+  if(p===2){const n=idx("l2",L2.length),s=L2[n];const L="ABCDEF";const opts=s.st.map((x,i)=>L[i]+". "+x);
+    const lines=[];s.sp.forEach((t,i)=>{lines.push(["N","Speaker "+["one","two","three","four"][i]+"."]);lines.push([i%2?"M":"W",t])});
+    ins="Nghe 4 người nói về cùng một chủ đề. Chọn câu mô tả đúng cho từng người. Có 6 câu, sẽ thừa 2 câu.";
+    body=`<p><b>${s.topic}</b></p>${playBtn("l2-"+n+"-"+sh,lines)}<ol class="hl" type="A">${s.st.map(x=>`<li>${x}</li>`).join("")}</ol>${s.a.map((a,i)=>`<div class="row"><span><b>Speaker ${i+1}</b></span><span>${sel(opts,a,"Speaker "+(i+1))}</span></div>`).join("")}${trans(lines.filter(l=>l[0]!=="N").map((l,i)=>["Speaker "+(i+1),l[1]]))}`}
+  if(p===3){const n=idx("l3",L3.length),s=L3[n];const opts=["Người đàn ông (Man)","Người phụ nữ (Woman)","Cả hai (Both)"];
+    ins="Nghe một người đàn ông và một người phụ nữ thảo luận. Ai có ý kiến này: người đàn ông, người phụ nữ hay cả hai? Đáp án thường nằm sau những từ như but, actually, I agree, that's true.";
+    body=`<p><b>${s.topic}</b></p>${playBtn("l3-"+n+"-"+sh,s.t)}${s.st.map((x,i)=>`<div class="row"><span><b>${i+1}.</b> ${x}</span><span>${sel(opts,s.a[i],x)}</span></div>`).join("")}${trans(s.t)}`}
+  if(p===4){const n=idx("l4",L4.length),s=L4[n];
+    ins="Nghe một bài nói dài (bài giảng, thông báo, chương trình radio) và trả lời 2 câu hỏi về ý chính và thái độ của người nói.";
+    body=`<p><b>${s.topic}</b></p>${playBtn("l4-"+n+"-"+sh,s.t)}${mcq(s.q.map(q=>[q[0],q[1],q[2]]),0)}${trans(s.t)}`}
+  const ok="speechSynthesis" in window;
+  return `<div class="head"><div><h2>Listening</h2><p>Bài thi thật làm trong khoảng 40 phút, có 4 dạng như dưới đây. Ngưỡng B2 vào khoảng 34/50.</p></div></div>${parts("listening")}<div class="sheet"><div class="ins">${ins}${ok?"":"<br><b>Trình duyệt này không đọc được âm thanh.</b> Hãy mở trang bằng Chrome, Safari hoặc Edge, hoặc mở lời thoại sau khi kiểm tra."}</div><p class="note">Giọng đọc do máy tạo (giọng Anh nếu thiết bị có sẵn), nên chậm và rõ hơn bài thi thật. Khi đã quen, hãy luyện thêm với BBC Learning English.</p>${body}${actions("listening","l"+p)}</div>`}
+
+const ta=(id,big)=>`<textarea id="${id}" class="${big?"big":""}" data-d="${id}" spellcheck="true"></textarea>`;
+const cnt=(id,lo,hi)=>`<div class="wc" data-wc="${id}" data-lo="${lo}" data-hi="${hi}"></div>`;
+const timer=(sec,lab)=>`<button class="btn tm" data-timer="${sec}" data-lab="${lab}">${lab}</button>`;
+function vWriting(){
+  const n=idx("w",W.length),s=W[n],p=part.writing,b="w"+n+"p"+p;let body="",ins="",model="",tsec=0;
+  if(p===1){ins="Trả lời 5 câu hỏi ngắn trong tin nhắn của câu lạc bộ. Mỗi câu chỉ cần 1–5 từ. Không cần câu hoàn chỉnh, nhưng phải đúng chính tả.";tsec=180;
+    body=s.p1.map((q,i)=>`<p class="prompt">${i+1}. ${q}</p><input type="text" id="${b}-${i}" data-d="${b}-${i}">${cnt(b+"-"+i,1,5)}`).join("");model=s.m1.map((m,i)=>`<p>${i+1}. ${m}</p>`).join("")}
+  if(p===2){ins="Viết 20–30 từ, câu hoàn chỉnh, trả lời đúng câu hỏi. Nên có ít nhất 2 câu và 1 từ nối (because, so, and).";tsec=420;
+    body=`<p class="prompt">${s.p2}</p>${ta(b+"-0")}${cnt(b+"-0",20,30)}`;model=`<p>${s.m2}</p>`}
+  if(p===3){ins="Bạn đang trò chuyện trong nhóm chat của câu lạc bộ. Trả lời 3 câu hỏi, mỗi câu 30–40 từ. Nêu ý kiến, đưa lý do và một ví dụ.";tsec=600;
+    body=s.p3.map((q,i)=>`<p class="prompt">${i+1}. ${q}</p>${ta(b+"-"+i)}${cnt(b+"-"+i,30,40)}`).join("");model=s.m3.map((m,i)=>`<p><b>${i+1}.</b> ${m}</p>`).join("")}
+  if(p===4){ins="Đọc email của câu lạc bộ. Viết 2 email: (1) cho một người bạn cũng là thành viên, giọng thân mật, khoảng 50 từ; (2) cho người quản lý, giọng trang trọng, 120–150 từ. Hai email phải khác giọng rõ ràng, đó là điều giám khảo chấm kỹ nhất.";tsec=1800;
+    body=`<div class="para">${para(esc(s.p4))}</div><p class="prompt">Email 1: Viết cho bạn, kể bạn cảm thấy thế nào về tin này (khoảng 50 từ).</p>${ta(b+"-0")}${cnt(b+"-0",40,60)}<p class="prompt">Email 2: Viết cho người quản lý, nêu cảm nghĩ và đề xuất hoặc lựa chọn của bạn (120–150 từ).</p>${ta(b+"-1",1)}${cnt(b+"-1",120,150)}`;
+    model=`<p><b>Email thân mật</b></p>${para(s.m4a)}<p><b>Email trang trọng</b></p>${para(s.m4b)}`}
+  return `<div class="head"><div><h2>Writing</h2><p>Bài thi thật gồm 4 phần trong 50 phút, cùng một bối cảnh: bạn là thành viên mới của một câu lạc bộ. Ngưỡng B2 vào khoảng 40/50. Bài nháp được lưu tự động trên trình duyệt này.</p></div></div>${parts("writing")}
+  <div class="sheet"><p><b>${s.club}</b></p><div class="ins">${ins}</div>${body}
+  <div class="btns">${timer(tsec,"Bấm giờ "+Math.round(tsec/60)+" phút")}<button class="btn" data-copy="${b}">Sao chép bài để nhờ sửa</button><button class="btn pri" data-wdone="1">Đánh dấu đã xong</button><button class="btn" data-next="w">Đổi chủ đề khác</button><span class="res" aria-live="polite"></span></div>
+  <details class="model"><summary>Xem bài mẫu (sau khi bạn đã viết xong)</summary>${model}</details></div>`}
+
+const photo=t=>`<div class="photo"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="3" y="9" width="42" height="32" rx="4" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="16" cy="20" r="4" fill="currentColor"/><path d="M6 38l12-12 8 8 6-6 12 10" fill="none" stroke="currentColor" stroke-width="3"/></svg><span>${t}</span></div>`;
+const sq=(qs,sec,start)=>qs.map((q,i)=>`<div class="row"><span><b>${start+i}.</b> ${q}</span><span>${timer(sec,"Nói "+sec+" giây")}</span></div>`).join("");
+function vSpeaking(){
+  const n=idx("s",S.length),s=S[n],p=part.speaking;let body="",ins="",frame="",model="";
+  if(p===1){ins="Trả lời 3 câu hỏi về bản thân, mỗi câu 30 giây. Trả lời thẳng vào câu hỏi, thêm 1 lý do hoặc 1 chi tiết.";body=sq(s.p1,30,1);
+    frame="<b>Khung trả lời:</b> trả lời ngắn → 1 chi tiết → 1 lý do hoặc cảm nghĩ. Ví dụ: <i>I live in a small flat near the river. It's quite noisy during the day, but I love it because there are lots of cafés nearby.</i>"}
+  if(p===2){ins="Nhìn ảnh, trả lời 3 câu hỏi, mỗi câu 45 giây. Câu 1 tả ảnh, câu 2 kể trải nghiệm của bạn, câu 3 nêu ý kiến.";body=photo(s.ph2)+sq(s.q2,45,1);
+    frame="<b>Tả ảnh:</b> <i>In this picture, I can see… In the foreground/background, there is… They seem to be… It looks like…</i><br><b>Kể trải nghiệm:</b> <i>I remember when I… It was… because…</i><br><b>Ý kiến:</b> <i>Personally, I prefer… because… For example…</i>"}
+  if(p===3){ins="Nhìn 2 ảnh, trả lời 3 câu hỏi, mỗi câu 45 giây. Câu 1 so sánh 2 ảnh, câu 2 và 3 nêu ý kiến và dự đoán.";body=s.ph3.map(photo).join("")+sq(s.q3,45,1);
+    frame="<b>So sánh:</b> <i>Both pictures show… However, in the first picture… whereas in the second one… The main difference is that…</i><br><b>Dự đoán:</b> <i>In the future, I think… will probably… because…</i>"}
+  if(p===4){ins="Nhìn ảnh và đọc 3 câu hỏi. Có 1 phút chuẩn bị (ghi từ khoá ra giấy), sau đó nói liền 2 phút để trả lời cả 3 câu.";body=photo(s.ph4)+s.q4.map((q,i)=>`<p class="prompt">${i+1}. ${q}</p>`).join("")+`<div class="btns">${timer(60,"Chuẩn bị 1 phút")}${timer(120,"Nói 2 phút")}</div>`;
+    frame="<b>Chia thời gian:</b> câu 1 khoảng 50 giây (kể chuyện ở thì quá khứ), câu 2 khoảng 30 giây (cảm xúc), câu 3 khoảng 40 giây (ý kiến + lý do + ví dụ). Nói đến khi hết giờ, đừng dừng sớm.";model=`<details class="model"><summary>Xem câu trả lời mẫu</summary><p>${s.m4}</p></details>`}
+  return `<div class="head"><div><h2>Speaking</h2><p>Bài thi thật khoảng 12 phút, nói vào máy tính và được ghi âm. Ngưỡng B2 cao nhất trong 4 kỹ năng, vào khoảng 41/50. Câu hỏi thi thật bằng tiếng Anh, ảnh dưới đây được mô tả bằng chữ.</p></div></div>${parts("speaking")}
+  <div class="sheet"><div class="ins">${ins}<br><b>Trang này không ghi âm được.</b> Hãy bật ghi âm trên điện thoại khi bấm giờ, rồi nghe lại để tìm chỗ ngập ngừng hoặc lặp từ.</div>${body}<div class="frame">${frame}</div>${model}
+  <div class="btns"><button class="btn pri" data-sdone="1">Đánh dấu đã xong</button><button class="btn" data-next="s">Đổi chủ đề khác</button><span class="res" aria-live="polite"></span></div></div>`}
+
+const NB=[
+{k:"grammar",n:"Ngữ pháp",intro:"Những chủ điểm hay ra trong phần Core, và cũng là những cấu trúc nên cài vào Writing, Speaking để được chấm B2.",g:[
+{h:"Các thì hay gặp",it:[
+["have/has + V3 (hiện tại hoàn thành)","Việc bắt đầu trong quá khứ, còn kéo dài hoặc còn ảnh hưởng tới hiện tại. Đi với since, for, already, yet, ever, never.","I have lived in Hanoi since 2019."],
+["had + V3 (quá khứ hoàn thành)","Việc xảy ra trước một việc khác trong quá khứ. Hay đi với by the time, before, after.","By the time we arrived, the film had started."],
+["will be + V-ing (tương lai tiếp diễn)","Việc đang diễn ra tại một thời điểm trong tương lai.","This time tomorrow, I'll be flying to Da Nang."],
+["will have + V3 (tương lai hoàn thành)","Việc sẽ xong trước một mốc trong tương lai. Dấu hiệu: by + mốc thời gian.","By 2030, they will have finished the new airport."],
+["when / as soon as / until / before + hiện tại đơn","Nói về tương lai nhưng sau các từ này KHÔNG dùng will.","I'll call you as soon as I get home."],
+["used to + V / be used to + V-ing","used to V: thói quen trong quá khứ (nay không còn). be/get used to V-ing: quen với việc gì.","I used to smoke. I'm used to getting up early."]]},
+{h:"Câu điều kiện và câu ước",it:[
+["Loại 1: If + hiện tại, will + V","Có thể xảy ra ở hiện tại hoặc tương lai.","If it rains, we will stay at home."],
+["Loại 2: If + quá khứ đơn, would + V","Không có thật ở hiện tại. Với be dùng were cho mọi ngôi.","If I were you, I would accept the offer."],
+["Loại 3: If + had V3, would have + V3","Không có thật trong quá khứ, thường để tiếc nuối.","If I had studied harder, I would have passed."],
+["Hỗn hợp: If + had V3, would + V","Điều kiện quá khứ, kết quả ở hiện tại. Cấu trúc ăn điểm B2.","If I had learned English earlier, I would have a better job now."],
+["Unless = If… not","Unless đã mang nghĩa phủ định, không thêm not.","Unless you hurry, you'll miss the bus."],
+["wish + quá khứ đơn / had V3","Ước về hiện tại dùng quá khứ đơn; tiếc về quá khứ dùng had V3.","I wish I had more time. I wish I had studied harder."]]},
+{h:"Câu bị động",it:[
+["be + V3","Chia be theo thì: is/was/has been/will be/is being + V3.","The report was written by the manager."],
+["It is said / believed that…","Bị động khách quan, rất hợp với Writing trang trọng.","It is believed that exercise reduces stress."],
+["have / get something + V3","Nhờ hoặc thuê người khác làm.","I had my phone repaired last week."],
+["be made to + V","Bị động của make sb do sth (có thêm to).","The children were made to tidy their rooms."]]},
+{h:"Mệnh đề quan hệ",it:[
+["who / which / that / whose / where / when","who: người; which: vật; whose + danh từ: sở hữu; where: nơi chốn; when: thời gian.","This is the woman whose car was stolen."],
+["Có dấu phẩy thì không dùng that","Mệnh đề bổ sung thông tin (có dấu phẩy) chỉ dùng who/which.","My laptop, which I bought last year, has broken."],
+["Rút gọn: V-ing / V3","Chủ động rút thành V-ing, bị động rút thành V3.","The man standing there is my boss. The book written by her is famous."]]},
+{h:"Động từ + to V hay V-ing",it:[
+["+ to V","want, decide, plan, hope, agree, refuse, promise, manage, afford, would like, would prefer","She decided to change her job."],
+["+ V-ing","enjoy, avoid, finish, mind, suggest, consider, deny, keep, practise, can't stand, look forward to","He suggested taking a taxi."],
+["remember / forget / stop / try","+ to V: việc cần làm hoặc mục đích. + V-ing: việc đã làm rồi.","I stopped to buy coffee (dừng lại để mua). I stopped drinking coffee (bỏ uống)."]]},
+{h:"Động từ khuyết thiếu",it:[
+["must / mustn't / don't have to","must: phải; mustn't: bị cấm; don't have to: không bắt buộc. Rất hay bị gài trong Core.","You don't have to wear a uniform, but you mustn't be late."],
+["must have / can't have / might have + V3","Suy đoán về quá khứ: chắc chắn đã / chắc chắn không / có lẽ đã.","He can't have seen me. I was in London."],
+["should have + V3","Lẽ ra nên làm (nhưng đã không làm).","I should have booked the hotel earlier."]]},
+{h:"Câu gián tiếp và câu hỏi gián tiếp",it:[
+["Lùi thì","is → was, will → would, has done → had done; today → that day, tomorrow → the next day.","She said she would call me the next day."],
+["Câu hỏi gián tiếp không đảo ngữ","Sau Could you tell me / I'd like to know / He asked, giữ trật tự S + V.","Could you tell me where the station is?"]]},
+{h:"So sánh và đảo ngữ (điểm cộng B2)",it:[
+["The + so sánh hơn…, the + so sánh hơn…","Càng… càng…","The more you practise, the more confident you become."],
+["much / far / a lot + so sánh hơn","Nhấn mạnh mức độ hơn.","The city is much busier than it used to be."],
+["Not only + trợ động từ + S…, but also…","Đảo ngữ, dùng trong Writing trang trọng.","Not only is the gym expensive, but it is also crowded."],
+["Hardly / No sooner + had + S + V3…","Vừa mới… thì…","Hardly had I left when it started to rain."]]},
+{h:"Từ chỉ lượng và giới từ hay sai",it:[
+["much / many / a lot of","much + không đếm được; many + đếm được số nhiều; a lot of dùng cho cả hai.","I don't have much time. There are many people."],
+["little / a little / few / a few","little, few: rất ít (ý tiêu cực). a little, a few: một ít (đủ dùng).","There's little milk left. I have a few friends here."],
+["Tính từ + giới từ","interested in, good at, afraid of, responsible for, famous for, keen on, different from, similar to","She is responsible for the marketing team."],
+["Động từ + giới từ","depend on, rely on, apply for, agree with, complain about, belong to, pay for, wait for","It depends on the weather."],
+["in / on / at (thời gian)","at + giờ; on + ngày, thứ; in + tháng, năm, mùa, buổi.","at 7 p.m., on Monday, on 3 May, in 2026, in the morning"]]}
+]},
+{k:"vocab",n:"Từ vựng theo chủ đề",intro:"Aptis hay hỏi về đời sống hằng ngày. Học theo cụm từ (collocation) thay vì từ đơn, để dùng được ngay trong Writing và Speaking.",g:[
+{h:"Công việc",it:[["apply for a job / go for an interview","nộp đơn xin việc / đi phỏng vấn",""],["colleague, employer, employee","đồng nghiệp, chủ, nhân viên",""],["meet a deadline / work overtime","kịp hạn chót / làm thêm giờ",""],["get a promotion / a pay rise","được thăng chức / tăng lương",""],["flexible working hours / work from home","giờ làm linh hoạt / làm việc tại nhà",""],["resign / quit / be made redundant","từ chức / nghỉ việc / bị cắt giảm",""]]},
+{h:"Học tập",it:[["take / pass / fail an exam","thi / đỗ / trượt",""],["revise for an exam","ôn thi (Anh-Anh)",""],["get a degree / graduate from","lấy bằng / tốt nghiệp từ",""],["tuition fee / scholarship","học phí / học bổng",""],["hand in an assignment","nộp bài tập",""],["make progress / fall behind","tiến bộ / bị tụt lại",""]]},
+{h:"Du lịch",it:[["book a room / check in / check out","đặt phòng / nhận phòng / trả phòng",""],["go sightseeing / a tourist attraction","đi tham quan / điểm du lịch",""],["destination / itinerary","điểm đến / lịch trình",""],["luggage / pack / unpack","hành lý / xếp đồ / dỡ đồ",""],["the flight was delayed / cancelled","chuyến bay bị trễ / huỷ",""],["off the beaten track / breathtaking view","ít người biết đến / cảnh đẹp ngoạn mục","Ăn điểm khi tả trải nghiệm."]]},
+{h:"Sức khỏe và thể thao",it:[["work out / keep fit / stay in shape","tập luyện / giữ dáng",""],["a balanced diet / junk food","chế độ ăn cân bằng / đồ ăn vặt",""],["get enough sleep / reduce stress","ngủ đủ / giảm căng thẳng",""],["take up a sport / give up a habit","bắt đầu chơi môn thể thao / bỏ thói quen",""],["sedentary lifestyle","lối sống ít vận động","People who work in offices often have a sedentary lifestyle."]]},
+{h:"Môi trường",it:[["pollution / reduce waste / recycle","ô nhiễm / giảm rác / tái chế",""],["single-use plastic","nhựa dùng một lần",""],["climate change / global warming","biến đổi khí hậu / nóng lên toàn cầu",""],["renewable energy / solar power","năng lượng tái tạo / điện mặt trời",""],["protect the environment / endangered species","bảo vệ môi trường / loài có nguy cơ tuyệt chủng",""]]},
+{h:"Thành phố, nhà ở, công nghệ",it:[["traffic jam / rush hour / commute","tắc đường / giờ cao điểm / đi làm hằng ngày",""],["public transport / crowded / facilities","giao thông công cộng / đông đúc / tiện ích",""],["rent a flat / neighbourhood","thuê căn hộ / khu phố",""],["rely on technology / screen time","phụ thuộc công nghệ / thời gian nhìn màn hình",""],["keep in touch / social media","giữ liên lạc / mạng xã hội",""]]},
+{h:"Mua sắm và tiền bạc",it:[["on sale / a discount / a bargain","đang giảm giá / chiết khấu / món hời",""],["receipt / refund / exchange","hoá đơn / hoàn tiền / đổi hàng",""],["afford / expensive / good value for money","đủ tiền mua / đắt / đáng đồng tiền",""],["save money / spend money on","tiết kiệm / tiêu tiền vào",""]]},
+{h:"Phrasal verb hay gặp",it:[["look after / look for / look forward to","chăm sóc / tìm / mong chờ (+ V-ing)",""],["find out / work out","tìm ra / tính ra, hiểu ra",""],["give up / take up / put off","từ bỏ / bắt đầu (sở thích) / hoãn lại",""],["turn down / turn up","từ chối / xuất hiện",""],["run out of / come up with","hết / nghĩ ra",""],["get on (well) with / get over","hoà hợp với / vượt qua (bệnh, nỗi buồn)",""],["set up / carry on","thành lập / tiếp tục",""]]},
+{h:"Collocation phải thuộc",it:[["make","a decision, a mistake, progress, an effort, a complaint, money, friends",""],["do","homework, research, exercise, the housework, a course, your best",""],["take","a break, a risk, a photo, part in, care of, an exam",""],["have","a good time, a rest, a chat, an argument, difficulty + V-ing",""],["pay","attention, a visit, a compliment",""]]},
+{h:"Cặp từ dễ nhầm",it:[["borrow / lend","borrow: đi mượn; lend: cho mượn","Can I borrow your pen? Can you lend me your pen?"],["say / tell","say something; tell somebody something","She told me that she was tired."],["lose / miss","lose: làm mất; miss: lỡ (xe, chuyến), nhớ (ai đó)","I missed the bus and lost my keys."],["bring / take","bring: mang đến chỗ người nói; take: mang đi",""],["affect / effect","affect là động từ; effect là danh từ","Stress affects sleep. It has a bad effect."],["remember / remind","remember: tự nhớ; remind sb: nhắc ai đó",""],["fun / funny","fun: vui; funny: buồn cười",""],["job / work","job đếm được; work không đếm được","I have a new job. I have a lot of work."]]}
+]},
+{k:"reading",n:"Reading",intro:"Đọc hiểu Aptis kiểm tra việc nhận ra liên kết giữa các câu và ý được diễn đạt lại bằng từ khác.",g:[
+{h:"Mẹo theo từng phần",it:[
+["Phần 1: Điền từ","Đọc cả câu, không chỉ chỗ trống. Kiểm tra ngữ pháp (dạng từ, giới từ đi kèm) rồi đến collocation.","I'm really ___ you can come → glad (be glad + mệnh đề)."],
+["Phần 2: Sắp xếp câu","Tìm cặp câu dính nhau trước. Đại từ (it, they, this, these, there) luôn nói về thứ ở câu ngay trước. Lần đầu nhắc dùng a, lần sau dùng the.","…bought a cookbook. → In it, he found a recipe…"],
+["Phần 3: Nối ý kiến","Câu hỏi luôn diễn đạt lại bằng từ khác. Gạch chân ý chính của câu hỏi rồi tìm ý tương đương, đừng tìm từ y hệt.","found it hard to focus = almost impossible to concentrate"],
+["Phần 4: Nối tiêu đề","Đọc câu đầu và câu cuối mỗi đoạn. Tiêu đề bẫy thường chứa từ có trong đoạn nhưng sai ý chính. Làm đoạn dễ trước, loại dần.",""]]},
+{h:"Từ nối báo hiệu (signal words)",it:[
+["Tương phản","however, but, although, yet, despite, while, whereas, on the other hand","Ý quan trọng thường nằm SAU các từ này."],
+["Nguyên nhân, kết quả","because, since, as, so, therefore, as a result, that's why, this means",""],
+["Thêm ý","also, moreover, in addition, furthermore, what's more",""],
+["Thứ tự","first, then, after that, next, finally, in the end, eventually",""],
+["Ví dụ","for example, for instance, such as, like",""]]},
+{h:"Cách diễn đạt lại hay gặp",it:[
+["can't wait","= very excited, looking forward to it",""],
+["not keen on / not my cup of tea","= don't like",""],
+["a waste of money","= not worth the cost",""],
+["I have no choice","= not allowed / forced to",""],
+["it didn't suit me","= it wasn't right for me",""],
+["more than I expected","= surprised",""]]}
+]},
+{k:"listening",n:"Listening",intro:"Phần nghe hay gài bẫy bằng việc người nói đổi ý, sửa lại thông tin, hoặc nhắc tới mọi đáp án nhưng chỉ một cái đúng.",g:[
+{h:"Bẫy hay gặp",it:[
+["Đổi ý sau but / actually / instead","Thông tin đầu thường là bẫy, đáp án nằm sau các từ này.","I know we said seven, but can we meet at half past eight instead? → 8:30"],
+["Cả ba lựa chọn đều được nhắc tới","Đừng chọn ngay khi nghe thấy một từ trong đáp án. Nghe hết rồi mới chọn.","Saturday is full… Friday at eight, or Sunday at seven. Sunday is perfect. → Sunday"],
+["Số dễ nhầm","thirteen (nhấn cuối) / thirty (nhấn đầu); fifteen / fifty",""],
+["Giờ","half past eight = 8:30; a quarter to nine = 8:45; a quarter past nine = 9:15",""],
+["Phủ định ẩn","Don't come to my house → không phải ở nhà",""]]},
+{h:"Nhận ra đồng ý và phản đối (Phần 3)",it:[
+["Đồng ý","That's true. / Exactly. / I agree. / You're right. / I couldn't agree more. / That's not a bad idea.","Nếu người kia đồng ý → đáp án Both."],
+["Đồng ý một phần","I see your point, but… / Maybe, but… / That may be true, but…","Thường vẫn là KHÔNG đồng ý với ý chính."],
+["Phản đối","I don't agree. / I'm not so sure. / Not really. / I'm not keen.",""]]},
+{h:"Từ chỉ thái độ người nói (Phần 4)",it:[
+["Tích cực","hopeful, optimistic, enthusiastic, positive, impressed",""],
+["Tiêu cực","critical, concerned, worried, disappointed, doubtful",""],
+["Trung lập","neutral, objective, uncertain",""],
+["Mẹo","Thái độ thường lộ ra ở câu cuối bài nói (But there is good news… → hopeful).",""]]}
+]},
+{k:"writing",n:"Writing",intro:"Giám khảo chấm: trả lời đúng yêu cầu, đủ số từ, ngữ pháp và từ vựng đa dạng, và giọng văn phù hợp người nhận.",g:[
+{h:"Phần 1 và 2",it:[
+["Phần 1: 1–5 từ","Không cần câu hoàn chỉnh, nhưng phải đúng chính tả và trả lời đúng trọng tâm.","What do you always pack? → Comfortable shoes"],
+["Phần 2: 20–30 từ","Viết 2–3 câu hoàn chỉnh, đúng thì, có một từ nối. Đếm từ trước khi nộp.","I joined the club because… I sit at a desk all day, so…"]]},
+{h:"Phần 3: trả lời trong nhóm chat (30–40 từ mỗi câu)",it:[
+["Khung 3 bước","Ý kiến → lý do → ví dụ hoặc kết.","In my opinion, … because … For example, …"],
+["Mở đầu","In my opinion, / Personally, I think / I'd say that / Honestly,",""],
+["Đưa lý do","The main reason is that… / This is because… / That's why…",""],
+["Cân nhắc hai mặt","Although…, I believe… / On the one hand…, on the other hand…",""]]},
+{h:"Phần 4: email thân mật (khoảng 50 từ)",it:[
+["Mở đầu","Hi Nam, / Hey Lan, / Guess what! / Have you seen the news?",""],
+["Cảm xúc","I'm so disappointed / excited / annoyed because…",""],
+["Rủ rê, hỏi ý","Why don't we…? / Shall we…? / What do you think?",""],
+["Kết thúc","Can't wait to hear from you! / See you soon, / Love, / Take care,",""],
+["Được phép","Viết tắt (I'm, don't), phrasal verb, dấu chấm than.",""]]},
+{h:"Phần 4: email trang trọng (120–150 từ)",it:[
+["Bố cục 4 đoạn","1. Lý do viết thư. 2. Cảm nghĩ hoặc vấn đề. 3. Đề xuất. 4. Kết thư.",""],
+["Mở đầu","Dear Sir or Madam, / Dear Manager, / I am writing in response to your email about… / I am writing to express my concern regarding…",""],
+["Nêu vấn đề","I was disappointed to hear that… / I am concerned that… / I understand that…, however…",""],
+["Đề xuất","I would like to suggest that… / Perhaps the club could… / Alternatively, you could…",""],
+["Lịch sự","I would appreciate it if you could… / Could you please let me know…?",""],
+["Kết thúc","I look forward to hearing from you. / Yours faithfully, (không biết tên người nhận) / Yours sincerely, (biết tên)",""],
+["Tránh","Viết tắt, dấu chấm than, phrasal verb thân mật (get → receive, find out → discover).",""]]},
+{h:"Lỗi hay làm mất điểm",it:[
+["Sai số từ","Thiếu hoặc thừa quá nhiều so với yêu cầu.",""],
+["Hai email cùng một giọng","Email trang trọng mà viết như nhắn tin bạn bè, hoặc ngược lại.",""],
+["Không trả lời đủ ý","Đề hỏi cảm nghĩ VÀ lựa chọn mà chỉ nói một ý.",""],
+["Lặp từ","Thay good bằng great, useful, beneficial; bad bằng terrible, disappointing.",""]]}
+]},
+{k:"speaking",n:"Speaking",intro:"Điều quan trọng nhất là nói liên tục, đủ thời gian và trả lời đúng câu hỏi. Lỗi nhỏ ít ảnh hưởng điểm hơn việc im lặng.",g:[
+{h:"Tả ảnh",it:[
+["Vị trí","In the foreground / In the background / On the left / In the top-right corner",""],
+["Mở đầu","In this picture, I can see… / The picture shows…",""],
+["Suy đoán","They seem to be… / It looks as if… / He might be… / I'd guess that…","It looks as if they are celebrating something."],
+["Cảm xúc, không khí","They look relaxed / happy / stressed. The atmosphere seems lively.",""]]},
+{h:"So sánh hai ảnh",it:[
+["Giống nhau","Both pictures show… / In both pictures, …",""],
+["Khác nhau","In the first picture…, whereas in the second one… / The main difference is that…",""],
+["Đánh giá","The first situation seems more… than the second.",""]]},
+{h:"Nêu ý kiến và lý do",it:[
+["Ý kiến","From my point of view, … / Personally, I believe… / As far as I'm concerned, …",""],
+["Lý do","The main reason is that… / This is because…",""],
+["Ví dụ","For instance, … / Take my family, for example. …",""],
+["Kết ý","So that's why I think… / Overall, I'd say…",""]]},
+{h:"Phần 4: kể chuyện (thì quá khứ)",it:[
+["Mở đầu","I remember when I… / A few years ago, I…",""],
+["Diễn biến","At first, … / Then… / Suddenly, … / In the end, …",""],
+["Cảm xúc","I felt nervous / relieved / proud / grateful.",""],
+["Rút ra","Looking back, I think it taught me that…",""]]},
+{h:"Câu giờ và tự sửa",it:[
+["Câu giờ","That's an interesting question. / Let me think… / Well, to be honest, …","Dùng tối đa một lần mỗi câu."],
+["Không biết từ","I'm not sure what it's called, but it's a kind of…",""],
+["Tự sửa","Sorry, I mean… / What I'm trying to say is…",""]]},
+{h:"Nói về tương lai",it:[
+["Dự đoán","In the future, I think… will probably… / It's likely that…",""],
+["Khả năng","There's a good chance that… / … might disappear.",""]]}
+]}
+];
+let nbK="grammar",nbQ="";
+function nbBody(){
+  const q=nbQ.trim().toLowerCase();
+  const secs=q?NB:NB.filter(s=>s.k===nbK);
+  let out="",hits=0;
+  for(const s of secs){let sec="";
+    for(const g of s.g){const it=q?g.it.filter(x=>x.join(" ").toLowerCase().includes(q)):g.it;if(!it.length)continue;hits+=it.length;
+      sec+=`<section class="nbg"><h3>${g.h}</h3>${it.map(x=>`<div class="nb"><b>${x[0]}</b><div>${x[1]}${x[2]?`<i>${x[2]}</i>`:""}</div></div>`).join("")}</section>`}
+    if(sec)out+=(q?`<h2 class="nbh">${s.n}</h2>`:`<p class="note">${s.intro}</p>`)+sec}
+  return q&&!hits?`<p class="note">Không tìm thấy mục nào chứa “${esc(nbQ)}”.</p>`:out}
+function vNotebook(){
+  return `<div class="head"><div><h2>Sổ tay ôn thi</h2><p>Ngữ pháp, từ vựng, mẹo và mẫu câu quan trọng cho cả 4 kỹ năng. Mỗi ngày đọc lại một mục, chọn 3 cấu trúc và dùng ngay trong bài Writing hoặc Speaking hôm đó.</p></div></div>
+  <div class="nbbar"><input type="text" id="nbq" placeholder="Tìm trong sổ tay, ví dụ: wish, email, however…" value="${esc(nbQ)}" aria-label="Tìm trong sổ tay"></div>
+  <div class="parts">${NB.map(s=>`<button class="pt${s.k===nbK&&!nbQ?" on":""}" data-nb="${s.k}">${s.n}</button>`).join("")}<button class="pt${nbK==="mine"&&!nbQ?" on":""}" data-nb="mine">Ghi chú của bạn</button></div>
+  <div class="sheet" id="nbbody">${nbK==="mine"&&!nbQ?`<p class="note">Ghi lại lỗi hay mắc, từ mới, câu hay gặp trong lúc luyện đề. Ghi chú tự lưu trên trình duyệt này.</p><textarea class="big" id="notes" data-d="notes" placeholder="Ví dụ: Mình hay quên lùi thì trong câu gián tiếp. look forward to + V-ing!"></textarea>`:nbBody()}</div>`}
+
+function lvl(k,v){const t=TH[k];return v>=t[3]?"C":v>=t[2]?"B2":v>=t[1]?"B1":v>=t[0]?"A2":"A1"}
+function vScores(){
+  const last=scores[scores.length-1];
+  let bars="";
+  if(last){bars=`<h3>Lần gần nhất: ${esc(last.d)} · tổng ${last.L+last.R+last.W+last.S}/200</h3><div class="bars">${SK.map(([k,n])=>{const v=last[k],t=TH[k],gap=t[2]-v;return `<div class="bar"><span><b>${n}</b></span><div class="track"><div class="fill" style="width:${v/50*100}%"></div><i class="tick" style="left:${t[1]/50*100}%" title="B1"></i><i class="tick b2" style="left:${t[2]/50*100}%" title="B2"></i></div><span class="lv">${v} · ${lvl(k,v)}</span></div><p class="note" style="margin:-4px 0 6px">${gap>0?"Cần thêm "+gap+" điểm để chạm ngưỡng B2 ("+t[2]+").":"Đã qua ngưỡng B2 ("+t[2]+")."}</p>`}).join("")}</div>`}
+  else bars=`<p class="note" style="margin:18px 0">Chưa có điểm nào. Bạn từng thi thử được khoảng 130/200. Nếu còn điểm chi tiết từng kỹ năng, hãy nhập vào đây để biết kỹ năng nào cần tập trung nhất.</p>`;
+  const rows=scores.map((s,i)=>`<tr><td>${esc(s.d)}</td><td>${s.L}</td><td>${s.R}</td><td>${s.W}</td><td>${s.S}</td><td><b>${s.L+s.R+s.W+s.S}</b></td><td><button class="x" data-del="${i}" aria-label="Xoá">Xoá</button></td></tr>`).reverse().join("");
+  return `<div class="head"><div><h2>Điểm thi thử</h2><p>Sau mỗi lần làm đề thi thử đầy đủ, hãy nhập điểm từng kỹ năng (0–50). Vạch đỏ là ngưỡng B2. Để chắc chắn đạt B2, cả 4 kỹ năng đều nên qua vạch đỏ.</p></div></div>
+  <div class="sheet"><div class="form"><label>Ngày<input type="date" id="sc-d" value="${TODAY}"></label>${SK.map(([k,n])=>`<label>${n}<input type="number" id="sc-${k}" min="0" max="50" inputmode="numeric"></label>`).join("")}<button class="btn pri" data-save="1">Lưu điểm</button></div><p class="warn" id="sc-err" hidden>Mỗi kỹ năng cần một số từ 0 đến 50.</p>
+  ${bars}${scores.length?`<div class="scroll"><table><thead><tr><th>Ngày</th><th>Nghe</th><th>Đọc</th><th>Viết</th><th>Nói</th><th>Tổng</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:""}
+  <p class="note">Ngưỡng tham khảo theo tài liệu luyện thi: Listening B2 ≈ 34, Reading ≈ 38, Writing ≈ 40, Speaking ≈ 41. Bậc cuối cùng do British Council xét trên cả 4 kỹ năng, có dùng điểm Core cho trường hợp sát ngưỡng. Điểm chỉ lưu trên trình duyệt này.</p></div>`}
+
+function render(){
+  $("#tabs").innerHTML=TABS.map(([k,n])=>`<button class="tab${k===tab?" on":""}" data-tab="${k}">${n}</button>`).join("");
+  const V={core:vCore,reading:vReading,listening:vListening,writing:vWriting,speaking:vSpeaking,notebook:vNotebook,scores:vScores};
+  stopTimer();if("speechSynthesis" in window)speechSynthesis.cancel();
+  $("#view").innerHTML=V[tab]();
+  document.querySelectorAll("[data-d]").forEach(el=>{el.value=drafts[el.dataset.d]||"";upd(el)});
+}
+function upd(el){const w=document.querySelector(`[data-wc="${el.dataset.d}"]`);if(!w)return;const n=wc(el.value),lo=+w.dataset.lo,hi=+w.dataset.hi;w.textContent=n+" từ · yêu cầu "+lo+"–"+hi;w.className="wc"+(n===0?"":n>=lo&&n<=hi?" ok":" no")}
+
+function grade(box){let c=0,t=0;
+  box.querySelectorAll(".q").forEach(q=>{if(!q.querySelector(".op"))return;t++;const on=q.querySelector(".op.on"),a=+q.dataset.a;q.querySelectorAll(".op").forEach(b=>{const j=+b.dataset.j;if(j===a)b.classList.add("ok");else if(b===on)b.classList.add("no");b.disabled=true});if(on&&+on.dataset.j===a)c++;const ex=q.querySelector(".ex");if(ex)ex.hidden=false});
+  box.querySelectorAll("select.gs").forEach(s=>{t++;const ok=s.value===s.dataset.a;if(ok)c++;s.classList.add(ok?"ok":"no");s.disabled=true;const f=s.nextElementSibling;if(f&&!ok)f.hidden=false});
+  box.querySelectorAll(".tr").forEach(d=>d.hidden=false);
+  return [c,t]}
+
+let voices=[];
+const loadV=()=>{try{voices=speechSynthesis.getVoices().filter(v=>/^en/i.test(v.lang))}catch(e){}};
+if("speechSynthesis" in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+function speak(lines){
+  speechSynthesis.cancel();
+  const gb=voices.filter(v=>/GB/i.test(v.lang));const pool=gb.length>1?gb:voices.length?voices:gb;
+  const vA=pool[0],vB=pool[1]||pool[0];
+  for(const [who,txt] of lines){const u=new SpeechSynthesisUtterance(txt);u.lang="en-GB";const m=who==="M";const v=m?vB:vA;if(v)u.voice=v;u.rate=.92;u.pitch=m?.8:who==="N"?1:1.12;speechSynthesis.speak(u)}
+}
+
+let tm=null,ac=null;
+function stopTimer(){if(!tm)return;clearInterval(tm.id);tm.btn.textContent=tm.btn.dataset.lab;tm.btn.classList.remove("run");tm=null}
+function beep(){try{if(!ac)return;const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.25,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+.7);o.start();o.stop(ac.currentTime+.7)}catch(e){}}
+const fmt=s=>Math.floor(s/60)+":"+String(s%60).padStart(2,"0");
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.tab){tab=d.tab;history.replaceState(null,"","#"+tab);render();return}
+  if(d.go){tab=d.go;if(d.p)part[tab]=+d.p;history.replaceState(null,"","#"+tab);render();$(".tabs").scrollIntoView({block:"start"});return}
+  if(d.part){part[d.part]=+d.p;render();return}
+  if(d.nb){nbK=d.nb;nbQ="";render();return}
+  if(b.classList.contains("op")){const q=b.closest(".q");if(b.disabled)return;q.querySelectorAll(".op").forEach(x=>x.classList.toggle("on",x===b));return}
+  if(d.mv){const [pos,dir]=d.mv.split(",").map(Number);const o=ordS.ord,j=pos+dir;if(j<0||j>4)return;[o[pos],o[j]]=[o[j],o[pos]];render();return}
+  if(d.check){const box=b.closest(".sheet");let c,t;
+    if(tab==="reading"&&part.reading===2){ordS.graded=true;render();const lis=document.querySelectorAll(".ord li[data-pos]");c=0;t=5;lis.forEach((li,i)=>{const ok=ordS.ord[i]===i;if(ok)c++;li.classList.add(ok?"ok":"no")});
+      const s=R2[idx("r2",R2.length)];if(c<5){const p=document.createElement("div");p.className="tr";p.innerHTML="<b>Thứ tự đúng:</b>"+s.s.map((x,i)=>`<p>${i+1}. ${x}</p>`).join("");document.querySelector(".ord").after(p)}
+      document.querySelector(".sheet .res").textContent="Đúng vị trí "+c+"/5";document.querySelector("[data-check]").disabled=true}
+    else{[c,t]=grade(box);box.querySelector(".res").textContent="Đúng "+c+"/"+t;b.disabled=true}
+    addLog(d.check,c,t);markDone({core:"core",reading:"r",listening:"l"}[d.check]);return}
+  if(d.redo){if(tab==="reading"&&part.reading===2)ordS.key="";if(tab==="listening")for(const k in plays)if(k.startsWith("l"+part.listening))delete plays[k];render();return}
+  if(d.next){shift[d.next]=(shift[d.next]||0)+1;store.set("shift",shift);ordS.key="";render();return}
+  if(d.play){if((plays[d.play]||0)>=2||!("speechSynthesis" in window))return;plays[d.play]=(plays[d.play]||0)+1;speak(PLAY[d.play]);const left=2-plays[d.play];b.textContent="▶ Nghe (còn "+left+" lần)";if(left<=0)b.disabled=true;return}
+  if(d.timer){if(tm&&tm.btn===b){stopTimer();return}stopTimer();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
+    let left=+d.timer;const end=Date.now()+left*1000;b.classList.add("run");b.classList.remove("fin");b.textContent="Còn "+fmt(left)+" · Dừng";
+    tm={btn:b,id:setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));b.textContent="Còn "+fmt(left)+" · Dừng";if(left<=0){stopTimer();b.classList.add("fin");beep();if(tab==="speaking")markDone("s")}},250)};return}
+  if(d.wdone){markDone("w");b.closest(".sheet").querySelector(".res").textContent="Đã ghi nhận hôm nay";return}
+  if(d.sdone){markDone("s");b.closest(".sheet").querySelector(".res").textContent="Đã ghi nhận hôm nay";return}
+  if(d.copy){const box=b.closest(".sheet");let out="Hãy chấm và sửa bài viết Aptis General (mục tiêu B2) của mình. Chỉ ra lỗi ngữ pháp, từ vựng, giọng văn, và gợi ý cách nâng lên B2.\n\nĐề: "+box.querySelector(".ins").textContent+"\n";
+    box.querySelectorAll(".prompt, .para, [data-d]").forEach(el=>{out+=el.matches("[data-d]")?"Bài làm: "+(el.value||"(trống)")+"\n":"\n"+el.textContent.trim()+"\n"});
+    const r=box.querySelector(".res");navigator.clipboard.writeText(out).then(()=>{r.textContent="Đã sao chép. Dán vào Claude để được sửa bài."}).catch(()=>{r.textContent="Không sao chép được, hãy chọn và copy thủ công."});return}
+  if(d.save){const v={d:$("#sc-d").value||TODAY};let bad=false;for(const [k] of SK){const x=$("#sc-"+k).value;const n=Number(x);if(x===""||!Number.isFinite(n)||n<0||n>50)bad=true;v[k]=Math.round(n)}
+    $("#sc-err").hidden=!bad;if(bad)return;scores.push(v);scores.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);store.set("scores",scores);render();return}
+  if(d.del){scores.splice(+d.del,1);store.set("scores",scores);render();return}
+});
+document.addEventListener("input",e=>{const el=e.target;if(el.id==="nbq"){nbQ=el.value;document.querySelectorAll("[data-nb]").forEach(b=>b.classList.toggle("on",!nbQ&&b.dataset.nb===nbK));$("#nbbody").innerHTML=nbQ.trim()?nbBody():(nbK==="mine"?"":nbBody());if(!nbQ.trim()&&nbK==="mine")render();return}if(el.dataset&&el.dataset.d){drafts[el.dataset.d]=el.value;store.set("drafts",drafts);upd(el)}});
+window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==tab){tab=h;render()}});
+renderTop();render();
+}
+</script>
+</body>
+</html>

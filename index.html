@@ -164,7 +164,7 @@ th:first-child,td:first-child{text-align:left}
       <div class="stats" id="stats"></div>
     </div>
     <div class="sheet0">
-      <div class="today"><h3>Bài của hôm nay</h3><small id="date"></small></div>
+      <div class="today"><h3>Bài của hôm nay</h3><small><span id="date"></span><span id="sync"></span></small></div>
       <div id="tasks"></div>
       <div class="cal"><h3>12 tuần gần nhất <span id="streakTxt"></span></h3><div class="grid" id="grid"></div>
         <div class="leg">Chưa học <i></i><i class="l1"></i><i class="l2"></i> Xong cả 5 việc</div></div>
@@ -175,6 +175,8 @@ th:first-child,td:first-child{text-align:left}
 <main class="band"><div class="wrap" id="view"></div></main>
 <script>
 {
+const SHEET_URL="https://script.google.com/macros/s/AKfycbyA_7olnHQ20HNLADAx3JHSggiVV4WW3KTfqYXeAal1Dxk5boDhyYvUA0L0RVfzJT_m/exec"; // Link Web App Google Apps Script để tự động lưu lên Google Sheets
+const DEFAULT_USER="em"; // Tên người học mặc định (có thể đổi bằng ?user=ten trên đường dẫn)
 const G=[
 ["If I ___ more free time, I would learn to play the piano.",["have","had","will have"],1,"Câu điều kiện loại 2: If + quá khứ đơn, would + V."],
 ["She has lived in Hanoi ___ 2019.",["for","since","during"],1,"since + mốc thời gian; for + khoảng thời gian."],
@@ -386,7 +388,9 @@ const SK=[["L","Listening"],["R","Reading"],["W","Writing"],["S","Speaking"]];
 
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const store={get(k,d){try{const v=localStorage.getItem("aptisb2."+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("aptisb2."+k,JSON.stringify(v))}catch(e){}}};
+const USER_ID=(new URLSearchParams(location.search).get("user")||DEFAULT_USER).trim()||DEFAULT_USER;
+const PREF=USER_ID===DEFAULT_USER?"aptisb2.":"aptisb2."+USER_ID+".";
+const store={get(k,d){try{const v=localStorage.getItem(PREF+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(PREF+k,JSON.stringify(v))}catch(e){}}};
 const dkey=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const now=new Date();
 const TODAY=dkey(now);
@@ -402,6 +406,7 @@ let done=store.get("done",{});
 let log=store.get("log",[]);
 let drafts=store.get("drafts",{});
 let scores=store.get("scores",[]);
+let updatedAt=store.get("updatedAt",0);
 const idx=(k,n)=>(((DAY+(shift[k]||0))%n)+n)%n;
 const part={reading:DAY%4+1,listening:(DAY+1)%4+1,writing:(DAY+2)%4+1,speaking:(DAY+3)%4+1};
 const TODAYP={...part};
@@ -410,8 +415,66 @@ const TABS=[["core","Core"],["reading","Reading"],["listening","Listening"],["wr
 let tab=location.hash.slice(1);if(tab==="phrases")tab="notebook";
 if(!TABS.some(t=>t[0]===tab))tab="core";
 
-function markDone(id){const a=done[TODAY]||[];if(!a.includes(id)){a.push(id);done[TODAY]=a;store.set("done",done)}renderTop()}
-function addLog(k,c,t){log.push({d:TODAY,k,c,t});if(log.length>400)log=log.slice(-400);store.set("log",log)}
+const touch=()=>{updatedAt=Date.now();store.set("updatedAt",updatedAt)};
+const setSync=txt=>{const el=$("#sync");if(el)el.textContent=SHEET_URL&&txt?" · "+txt:""};
+const packState=()=>({done,log,drafts,scores,shift,updatedAt});
+let syncTm=null;
+function syncCloud(event){
+  if(!SHEET_URL)return;
+  setSync("đang lưu…");
+  fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({user:USER_ID,state:packState(),event:event||null}),keepalive:true})
+    .then(r=>r.json()).then(j=>setSync(j&&j.ok?"đã lưu Sheet ✓":"chưa lưu được Sheet"))
+    .catch(()=>setSync("lưu trên máy (ngoại tuyến)"));
+}
+function syncDebounced(){if(!SHEET_URL)return;clearTimeout(syncTm);syncTm=setTimeout(()=>syncCloud(null),2500)}
+function loadCloud(){
+  if(!SHEET_URL)return;
+  setSync("đang tải…");
+  const url=SHEET_URL+(SHEET_URL.includes("?")?"&":"?")+"user="+encodeURIComponent(USER_ID);
+  fetch(url).then(r=>r.json()).then(j=>{
+    if(!j||!j.ok){setSync("chưa tải được Sheet");return}
+    const cs=j.state;
+    if(!cs){
+      if(Object.keys(done).length||log.length||scores.length||Object.keys(drafts).length){touch();syncCloud(null)}
+      else setSync("đã kết nối Sheet");
+      return;
+    }
+    const mDone={...done};
+    for(const [k,arr] of Object.entries(cs.done||{}))mDone[k]=Array.from(new Set([...(mDone[k]||[]),...arr]));
+    const cAt=cs.updatedAt||0;
+    if(!updatedAt||cAt>updatedAt){
+      done=mDone;if(Array.isArray(cs.log))log=cs.log;if(cs.drafts)drafts={...drafts,...cs.drafts};
+      if(Array.isArray(cs.scores))scores=cs.scores;if(cs.shift)shift=cs.shift;updatedAt=cAt||Date.now();
+      store.set("done",done);store.set("log",log);store.set("drafts",drafts);store.set("scores",scores);store.set("shift",shift);store.set("updatedAt",updatedAt);
+      renderTop();render();
+      setSync("đã đồng bộ ✓");
+    }else if(updatedAt>cAt){
+      done=mDone;store.set("done",done);renderTop();syncCloud(null);
+    }else setSync("đã đồng bộ ✓");
+  }).catch(()=>setSync("ngoại tuyến"));
+}
+function checkDetail(kind){
+  if(kind==="core")return "Bộ #"+((shift.core||0)+1);
+  if(kind==="reading"){const p=part.reading;
+    if(p===1)return "Đoạn #"+(idx("r1",R1.length)+1);
+    if(p===2)return R2[idx("r2",R2.length)].f;
+    if(p===3)return R3[idx("r3",R3.length)].topic;
+    return R4[idx("r4",R4.length)].title}
+  if(kind==="listening"){const p=part.listening;
+    if(p===1)return "Bộ #"+((shift.l1||0)+1);
+    if(p===2)return L2[idx("l2",L2.length)].topic;
+    if(p===3)return L3[idx("l3",L3.length)].topic;
+    return L4[idx("l4",L4.length)].topic}
+  return "";
+}
+function writingDetail(box){
+  const n=idx("w",W.length),club=W[n].club;
+  const ans=Array.from(box.querySelectorAll("[data-d]")).map((el,i)=>`(${i+1}) ${(el.value||"").trim()}`).filter(s=>s.length>4).join(" | ");
+  return (club+(ans?" — "+ans:"")).slice(0,1000);
+}
+
+function markDone(id){const a=done[TODAY]||[];if(!a.includes(id)){a.push(id);done[TODAY]=a;store.set("done",done);touch()}renderTop()}
+function addLog(k,c,t){log.push({d:TODAY,k,c,t});if(log.length>400)log=log.slice(-400);store.set("log",log);touch()}
 
 function renderTop(){
   const wd=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"][now.getDay()];
@@ -746,25 +809,31 @@ document.addEventListener("click",e=>{
       const s=R2[idx("r2",R2.length)];if(c<5){const p=document.createElement("div");p.className="tr";p.innerHTML="<b>Thứ tự đúng:</b>"+s.s.map((x,i)=>`<p>${i+1}. ${x}</p>`).join("");document.querySelector(".ord").after(p)}
       document.querySelector(".sheet .res").textContent="Đúng vị trí "+c+"/5";document.querySelector("[data-check]").disabled=true}
     else{[c,t]=grade(box);box.querySelector(".res").textContent="Đúng "+c+"/"+t;b.disabled=true}
-    addLog(d.check,c,t);markDone({core:"core",reading:"r",listening:"l"}[d.check]);return}
+    addLog(d.check,c,t);markDone({core:"core",reading:"r",listening:"l"}[d.check]);
+    const skName={core:"Core",reading:"Reading",listening:"Listening"}[d.check]||d.check;
+    const ptName=d.check==="core"?"Ngữ pháp + Từ vựng":"Phần "+part[d.check]+": "+NAMES[d.check][part[d.check]-1];
+    syncCloud({date:TODAY,skill:skName,part:ptName,result:c+"/"+t,pct:t?Math.round(c/t*100)+"%":"",detail:checkDetail(d.check)});return}
   if(d.redo){if(tab==="reading"&&part.reading===2)ordS.key="";if(tab==="listening")for(const k in plays)if(k.startsWith("l"+part.listening))delete plays[k];render();return}
-  if(d.next){shift[d.next]=(shift[d.next]||0)+1;store.set("shift",shift);ordS.key="";render();return}
+  if(d.next){shift[d.next]=(shift[d.next]||0)+1;store.set("shift",shift);touch();ordS.key="";render();syncDebounced();return}
   if(d.play){if((plays[d.play]||0)>=2||!("speechSynthesis" in window))return;plays[d.play]=(plays[d.play]||0)+1;speak(PLAY[d.play]);const left=2-plays[d.play];b.textContent="▶ Nghe (còn "+left+" lần)";if(left<=0)b.disabled=true;return}
   if(d.timer){if(tm&&tm.btn===b){stopTimer();return}stopTimer();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
     let left=+d.timer;const end=Date.now()+left*1000;b.classList.add("run");b.classList.remove("fin");b.textContent="Còn "+fmt(left)+" · Dừng";
-    tm={btn:b,id:setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));b.textContent="Còn "+fmt(left)+" · Dừng";if(left<=0){stopTimer();b.classList.add("fin");beep();if(tab==="speaking")markDone("s")}},250)};return}
-  if(d.wdone){markDone("w");b.closest(".sheet").querySelector(".res").textContent="Đã ghi nhận hôm nay";return}
-  if(d.sdone){markDone("s");b.closest(".sheet").querySelector(".res").textContent="Đã ghi nhận hôm nay";return}
+    tm={btn:b,id:setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));b.textContent="Còn "+fmt(left)+" · Dừng";if(left<=0){stopTimer();b.classList.add("fin");beep();if(tab==="speaking"){markDone("s");syncCloud({date:TODAY,skill:"Speaking",part:"Phần "+part.speaking+": "+NAMES.speaking[part.speaking-1],result:"Hoàn thành (hết giờ)",pct:"",detail:"Bộ #"+(idx("s",S.length)+1)})}}},250)};return}
+  if(d.wdone){markDone("w");const box=b.closest(".sheet");box.querySelector(".res").textContent="Đã ghi nhận hôm nay";
+    syncCloud({date:TODAY,skill:"Writing",part:"Phần "+part.writing+": "+NAMES.writing[part.writing-1],result:"Hoàn thành",pct:"",detail:writingDetail(box)});return}
+  if(d.sdone){markDone("s");b.closest(".sheet").querySelector(".res").textContent="Đã ghi nhận hôm nay";
+    syncCloud({date:TODAY,skill:"Speaking",part:"Phần "+part.speaking+": "+NAMES.speaking[part.speaking-1],result:"Hoàn thành",pct:"",detail:"Bộ #"+(idx("s",S.length)+1)});return}
   if(d.copy){const box=b.closest(".sheet");let out="Hãy chấm và sửa bài viết Aptis General (mục tiêu B2) của mình. Chỉ ra lỗi ngữ pháp, từ vựng, giọng văn, và gợi ý cách nâng lên B2.\n\nĐề: "+box.querySelector(".ins").textContent+"\n";
     box.querySelectorAll(".prompt, .para, [data-d]").forEach(el=>{out+=el.matches("[data-d]")?"Bài làm: "+(el.value||"(trống)")+"\n":"\n"+el.textContent.trim()+"\n"});
     const r=box.querySelector(".res");navigator.clipboard.writeText(out).then(()=>{r.textContent="Đã sao chép. Dán vào Claude để được sửa bài."}).catch(()=>{r.textContent="Không sao chép được, hãy chọn và copy thủ công."});return}
   if(d.save){const v={d:$("#sc-d").value||TODAY};let bad=false;for(const [k] of SK){const x=$("#sc-"+k).value;const n=Number(x);if(x===""||!Number.isFinite(n)||n<0||n>50)bad=true;v[k]=Math.round(n)}
-    $("#sc-err").hidden=!bad;if(bad)return;scores.push(v);scores.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);store.set("scores",scores);render();return}
-  if(d.del){scores.splice(+d.del,1);store.set("scores",scores);render();return}
+    $("#sc-err").hidden=!bad;if(bad)return;scores.push(v);scores.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);store.set("scores",scores);touch();render();
+    syncCloud({date:v.d,skill:"Điểm thi thử",part:"Full test",result:(v.L+v.R+v.W+v.S)+"/200",pct:"",detail:`L:${v.L} R:${v.R} W:${v.W} S:${v.S}`});return}
+  if(d.del){scores.splice(+d.del,1);store.set("scores",scores);touch();render();syncCloud(null);return}
 });
-document.addEventListener("input",e=>{const el=e.target;if(el.id==="nbq"){nbQ=el.value;document.querySelectorAll("[data-nb]").forEach(b=>b.classList.toggle("on",!nbQ&&b.dataset.nb===nbK));$("#nbbody").innerHTML=nbQ.trim()?nbBody():(nbK==="mine"?"":nbBody());if(!nbQ.trim()&&nbK==="mine")render();return}if(el.dataset&&el.dataset.d){drafts[el.dataset.d]=el.value;store.set("drafts",drafts);upd(el)}});
+document.addEventListener("input",e=>{const el=e.target;if(el.id==="nbq"){nbQ=el.value;document.querySelectorAll("[data-nb]").forEach(b=>b.classList.toggle("on",!nbQ&&b.dataset.nb===nbK));$("#nbbody").innerHTML=nbQ.trim()?nbBody():(nbK==="mine"?"":nbBody());if(!nbQ.trim()&&nbK==="mine")render();return}if(el.dataset&&el.dataset.d){drafts[el.dataset.d]=el.value;store.set("drafts",drafts);touch();upd(el);syncDebounced()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==tab){tab=h;render()}});
-renderTop();render();
+renderTop();render();loadCloud();
 }
 </script>
 </body>

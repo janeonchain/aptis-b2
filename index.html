@@ -406,6 +406,7 @@ let done=store.get("done",{});
 let log=store.get("log",[]);
 let drafts=store.get("drafts",{});
 let scores=store.get("scores",[]);
+let work=store.get("work",{});
 let updatedAt=store.get("updatedAt",0);
 const idx=(k,n)=>(((DAY+(shift[k]||0))%n)+n)%n;
 const part={reading:DAY%4+1,listening:(DAY+1)%4+1,writing:(DAY+2)%4+1,speaking:(DAY+3)%4+1};
@@ -417,7 +418,7 @@ if(!TABS.some(t=>t[0]===tab))tab="core";
 
 const touch=()=>{updatedAt=Date.now();store.set("updatedAt",updatedAt)};
 const setSync=txt=>{const el=$("#sync");if(el)el.textContent=SHEET_URL&&txt?" · "+txt:""};
-const packState=()=>({done,log,drafts,scores,shift,updatedAt});
+const packState=()=>({done,log,drafts,scores,shift,work,updatedAt});
 let syncTm=null;
 function syncCloud(event){
   if(!SHEET_URL)return;
@@ -435,7 +436,7 @@ function loadCloud(){
     if(!j||!j.ok){setSync("chưa tải được Sheet");return}
     const cs=j.state;
     if(!cs){
-      if(Object.keys(done).length||log.length||scores.length||Object.keys(drafts).length){touch();syncCloud(null)}
+      if(Object.keys(done).length||log.length||scores.length||Object.keys(drafts).length||Object.keys(work).length){touch();syncCloud(null)}
       else setSync("đã kết nối Sheet");
       return;
     }
@@ -444,14 +445,61 @@ function loadCloud(){
     const cAt=cs.updatedAt||0;
     if(!updatedAt||cAt>updatedAt){
       done=mDone;if(Array.isArray(cs.log))log=cs.log;if(cs.drafts)drafts={...drafts,...cs.drafts};
-      if(Array.isArray(cs.scores))scores=cs.scores;if(cs.shift)shift=cs.shift;updatedAt=cAt||Date.now();
-      store.set("done",done);store.set("log",log);store.set("drafts",drafts);store.set("scores",scores);store.set("shift",shift);store.set("updatedAt",updatedAt);
+      if(Array.isArray(cs.scores))scores=cs.scores;if(cs.shift)shift=cs.shift;if(cs.work)work={...work,...cs.work};updatedAt=cAt||Date.now();
+      store.set("done",done);store.set("log",log);store.set("drafts",drafts);store.set("scores",scores);store.set("shift",shift);store.set("work",work);store.set("updatedAt",updatedAt);
       renderTop();render();
       setSync("đã đồng bộ ✓");
     }else if(updatedAt>cAt){
       done=mDone;store.set("done",done);renderTop();syncCloud(null);
     }else setSync("đã đồng bộ ✓");
   }).catch(()=>setSync("ngoại tuyến"));
+}
+function sheetKey(){
+  if(tab==="core")return "core-"+DAY+"-"+(shift.core||0);
+  if(tab==="reading"){const p=part.reading;
+    if(p===1)return "r1-"+DAY+"-"+idx("r1",R1.length)+"-"+(shift.r1||0);
+    if(p===2)return "r2-"+DAY+"-"+idx("r2",R2.length)+"-"+(shift.r2||0);
+    if(p===3)return "r3-"+DAY+"-"+idx("r3",R3.length)+"-"+(shift.r3||0);
+    return "r4-"+DAY+"-"+idx("r4",R4.length)+"-"+(shift.r4||0)}
+  if(tab==="listening"){const p=part.listening;
+    if(p===1)return "l1-"+DAY+"-"+(shift.l1||0);
+    if(p===2)return "l2-"+DAY+"-"+idx("l2",L2.length)+"-"+(shift.l2||0);
+    if(p===3)return "l3-"+DAY+"-"+idx("l3",L3.length)+"-"+(shift.l3||0);
+    return "l4-"+DAY+"-"+idx("l4",L4.length)+"-"+(shift.l4||0)}
+  return "";
+}
+function pruneWork(){
+  const cut=new Date(now.getFullYear(),now.getMonth(),now.getDate()-6);const fk=dkey(cut);
+  for(const k in work)if(!work[k]||!work[k].d||work[k].d<fk)delete work[k];
+}
+function saveWork(graded){
+  const k=sheetKey();if(!k)return;
+  const box=$(".sheet");if(!box)return;
+  if(tab==="reading"&&part.reading===2){work[k]={d:TODAY,o:ordS.ord.slice(),g:!!graded}}
+  else{
+    const q=Array.from(box.querySelectorAll(".q")).map(el=>{const on=el.querySelector(".op.on");return on?+on.dataset.j:null});
+    const s=Array.from(box.querySelectorAll("select.gs")).map(el=>el.value);
+    work[k]={d:TODAY,q,s,g:!!graded};
+  }
+  pruneWork();store.set("work",work);touch();
+}
+function paintR2(){
+  const lis=document.querySelectorAll(".ord li[data-pos]");let c=0,t=5;
+  lis.forEach((li,i)=>{const ok=ordS.ord[i]===i;if(ok)c++;li.classList.add(ok?"ok":"no")});
+  const s=R2[idx("r2",R2.length)];
+  if(c<5&&!document.querySelector(".sheet .tr")){const p=document.createElement("div");p.className="tr";p.innerHTML="<b>Thứ tự đúng:</b>"+s.s.map((x,i)=>`<p>${i+1}. ${x}</p>`).join("");document.querySelector(".ord").after(p)}
+  const r=document.querySelector(".sheet .res");if(r)r.textContent="Đúng vị trí "+c+"/5";
+  const ck=document.querySelector("[data-check]");if(ck)ck.disabled=true;
+  return [c,t];
+}
+function restoreSheet(){
+  const k=sheetKey();if(!k)return;
+  const w=work[k];if(!w)return;
+  const box=$(".sheet");if(!box)return;
+  if(tab==="reading"&&part.reading===2){if(w.g)paintR2();return}
+  if(Array.isArray(w.q))box.querySelectorAll(".q").forEach((q,i)=>{const v=w.q[i];if(v!==null&&v!==undefined){const b=q.querySelector(`.op[data-j="${v}"]`);if(b)b.classList.add("on")}});
+  if(Array.isArray(w.s))box.querySelectorAll("select.gs").forEach((s,i)=>{if(w.s[i]!==undefined)s.value=w.s[i]});
+  if(w.g){const [c,t]=grade(box);const r=box.querySelector(".res");if(r)r.textContent="Đúng "+c+"/"+t;const ck=box.querySelector("[data-check]");if(ck)ck.disabled=true}
 }
 function checkDetail(kind){
   if(kind==="core")return "Bộ #"+((shift.core||0)+1);
@@ -475,6 +523,16 @@ function writingDetail(box){
 
 function markDone(id){const a=done[TODAY]||[];if(!a.includes(id)){a.push(id);done[TODAY]=a;store.set("done",done);touch()}renderTop()}
 function addLog(k,c,t){log.push({d:TODAY,k,c,t});if(log.length>400)log=log.slice(-400);store.set("log",log);touch()}
+function autoScore(kind){
+  const col=kind==="reading"?"R":kind==="listening"?"L":"";if(!col)return;
+  let c=0,t=0;for(const e of log)if(e.d===TODAY&&e.k===kind){c+=e.c;t+=e.t}
+  if(!t)return;
+  const val=Math.round(c/t*50),last=scores[scores.length-1];
+  let row=scores.find(s=>s.d===TODAY);
+  if(row){row[col]=val}
+  else{row={d:TODAY,L:last?last.L:0,R:last?last.R:0,W:last?last.W:0,S:last?last.S:0,auto:1};row[col]=val;scores.push(row);scores.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0)}
+  store.set("scores",scores);touch();
+}
 
 function renderTop(){
   const wd=["Chủ nhật","Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy"][now.getDay()];
@@ -516,8 +574,9 @@ function vReading(){
     const txt=s.t.replace(/\{(\d)\}/g,(_,n)=>{const g=s.g[+n];return sel(g[0],g[1],"Chỗ trống "+(+n+1))});
     ins="Đọc đoạn văn ngắn và chọn từ đúng cho mỗi chỗ trống. Phần này kiểm tra ngữ pháp và từ vựng trong ngữ cảnh.";
     body=`<div class="txt">${para(txt)}</div>`}
-  if(p===2){const n=idx("r2",R2.length),s=R2[n],key="r2-"+n+"-"+(shift.r2||0);
-    if(ordS.key!==key){let o=shuffle([0,1,2,3,4],DAY+n+7);if(o.every((x,i)=>x===i))o=[1,0,3,2,4];ordS={key,ord:o,graded:false}}
+  if(p===2){const n=idx("r2",R2.length),s=R2[n],key="r2-"+DAY+"-"+n+"-"+(shift.r2||0),w=work[key];
+    if(w&&Array.isArray(w.o)&&w.o.length===5){ordS={key,ord:w.o.slice(),graded:!!w.g}}
+    else if(ordS.key!==key){let o=shuffle([0,1,2,3,4],DAY+n+7);if(o.every((x,i)=>x===i))o=[1,0,3,2,4];ordS={key,ord:o,graded:false}}
     ins="Câu đầu tiên đã đúng vị trí. Dùng nút ↑ ↓ để sắp xếp 5 câu còn lại thành đoạn văn hợp lý. Gợi ý: để ý từ nối (First, Then, However, As a result) và đại từ (it, they, this).";
     body=`<ol class="ord"><li class="fixed"><span><b>0.</b> ${s.f}</span><span></span></li>${ordS.ord.map((si,pos)=>`<li data-pos="${pos}"><span><b>${pos+1}.</b> ${s.s[si]}</span><span class="mv"><button data-mv="${pos},-1" aria-label="Lên"${pos===0||ordS.graded?" disabled":""}>↑</button><button data-mv="${pos},1" aria-label="Xuống"${pos===4||ordS.graded?" disabled":""}>↓</button></span></li>`).join("")}</ol>`}
   if(p===3){const s=R3[idx("r3",R3.length)];const L="ABCD";const opts=s.p.map((x,i)=>L[i]+" – "+x[0]);
@@ -762,9 +821,9 @@ function vScores(){
   else bars=`<p class="note" style="margin:18px 0">Chưa có điểm nào. Bạn từng thi thử được khoảng 130/200. Nếu còn điểm chi tiết từng kỹ năng, hãy nhập vào đây để biết kỹ năng nào cần tập trung nhất.</p>`;
   const rows=scores.map((s,i)=>`<tr><td>${esc(s.d)}</td><td>${s.L}</td><td>${s.R}</td><td>${s.W}</td><td>${s.S}</td><td><b>${s.L+s.R+s.W+s.S}</b></td><td><button class="x" data-del="${i}" aria-label="Xoá">Xoá</button></td></tr>`).reverse().join("");
   return `<div class="head"><div><h2>Điểm thi thử</h2><p>Sau mỗi lần làm đề thi thử đầy đủ, hãy nhập điểm từng kỹ năng (0–50). Vạch đỏ là ngưỡng B2. Để chắc chắn đạt B2, cả 4 kỹ năng đều nên qua vạch đỏ.</p></div></div>
-  <div class="sheet"><div class="form"><label>Ngày<input type="date" id="sc-d" value="${TODAY}"></label>${SK.map(([k,n])=>`<label>${n}<input type="number" id="sc-${k}" min="0" max="50" inputmode="numeric"></label>`).join("")}<button class="btn pri" data-save="1">Lưu điểm</button></div><p class="warn" id="sc-err" hidden>Mỗi kỹ năng cần một số từ 0 đến 50.</p>
+  <div class="sheet"><div class="form"><label>Ngày<input type="date" id="sc-d" value="${TODAY}"></label>${SK.map(([k,n])=>`<label>${n}<input type="number" id="sc-${k}" min="0" max="50" inputmode="numeric" value="${last?last[k]:""}"></label>`).join("")}<button class="btn pri" data-save="1">Lưu điểm</button></div><p class="warn" id="sc-err" hidden>Mỗi kỹ năng cần một số từ 0 đến 50.</p>
   ${bars}${scores.length?`<div class="scroll"><table><thead><tr><th>Ngày</th><th>Nghe</th><th>Đọc</th><th>Viết</th><th>Nói</th><th>Tổng</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>`:""}
-  <p class="note">Ngưỡng tham khảo theo tài liệu luyện thi: Listening B2 ≈ 34, Reading ≈ 38, Writing ≈ 40, Speaking ≈ 41. Bậc cuối cùng do British Council xét trên cả 4 kỹ năng, có dùng điểm Core cho trường hợp sát ngưỡng. Điểm chỉ lưu trên trình duyệt này.</p></div>`}
+  <p class="note">Ngưỡng tham khảo theo tài liệu luyện thi: Listening B2 ≈ 34, Reading ≈ 38, Writing ≈ 40, Speaking ≈ 41. Điểm Listening và Reading tự cập nhật theo kết quả luyện tập trong ngày (quy đổi thang 50); Writing và Speaking giữ mức gần nhất cho tới khi bạn nhập điểm mới.</p></div>`}
 
 function render(){
   $("#tabs").innerHTML=TABS.map(([k,n])=>`<button class="tab${k===tab?" on":""}" data-tab="${k}">${n}</button>`).join("");
@@ -772,6 +831,7 @@ function render(){
   stopTimer();if("speechSynthesis" in window)speechSynthesis.cancel();
   $("#view").innerHTML=V[tab]();
   document.querySelectorAll("[data-d]").forEach(el=>{el.value=drafts[el.dataset.d]||"";upd(el)});
+  restoreSheet();
 }
 function upd(el){const w=document.querySelector(`[data-wc="${el.dataset.d}"]`);if(!w)return;const n=wc(el.value),lo=+w.dataset.lo,hi=+w.dataset.hi;w.textContent=n+" từ · yêu cầu "+lo+"–"+hi;w.className="wc"+(n===0?"":n>=lo&&n<=hi?" ok":" no")}
 
@@ -802,18 +862,16 @@ document.addEventListener("click",e=>{
   if(d.go){tab=d.go;if(d.p)part[tab]=+d.p;history.replaceState(null,"","#"+tab);render();$(".tabs").scrollIntoView({block:"start"});return}
   if(d.part){part[d.part]=+d.p;render();return}
   if(d.nb){nbK=d.nb;nbQ="";render();return}
-  if(b.classList.contains("op")){const q=b.closest(".q");if(b.disabled)return;q.querySelectorAll(".op").forEach(x=>x.classList.toggle("on",x===b));return}
-  if(d.mv){const [pos,dir]=d.mv.split(",").map(Number);const o=ordS.ord,j=pos+dir;if(j<0||j>4)return;[o[pos],o[j]]=[o[j],o[pos]];render();return}
+  if(b.classList.contains("op")){const q=b.closest(".q");if(b.disabled)return;q.querySelectorAll(".op").forEach(x=>x.classList.toggle("on",x===b));saveWork(false);syncDebounced();return}
+  if(d.mv){const [pos,dir]=d.mv.split(",").map(Number);const o=ordS.ord,j=pos+dir;if(j<0||j>4)return;[o[pos],o[j]]=[o[j],o[pos]];saveWork(false);render();syncDebounced();return}
   if(d.check){const box=b.closest(".sheet");let c,t;
-    if(tab==="reading"&&part.reading===2){ordS.graded=true;render();const lis=document.querySelectorAll(".ord li[data-pos]");c=0;t=5;lis.forEach((li,i)=>{const ok=ordS.ord[i]===i;if(ok)c++;li.classList.add(ok?"ok":"no")});
-      const s=R2[idx("r2",R2.length)];if(c<5){const p=document.createElement("div");p.className="tr";p.innerHTML="<b>Thứ tự đúng:</b>"+s.s.map((x,i)=>`<p>${i+1}. ${x}</p>`).join("");document.querySelector(".ord").after(p)}
-      document.querySelector(".sheet .res").textContent="Đúng vị trí "+c+"/5";document.querySelector("[data-check]").disabled=true}
-    else{[c,t]=grade(box);box.querySelector(".res").textContent="Đúng "+c+"/"+t;b.disabled=true}
-    addLog(d.check,c,t);markDone({core:"core",reading:"r",listening:"l"}[d.check]);
+    if(tab==="reading"&&part.reading===2){ordS.graded=true;saveWork(true);render();c=ordS.ord.filter((x,i)=>x===i).length;t=5}
+    else{[c,t]=grade(box);box.querySelector(".res").textContent="Đúng "+c+"/"+t;b.disabled=true;saveWork(true)}
+    addLog(d.check,c,t);autoScore(d.check);markDone({core:"core",reading:"r",listening:"l"}[d.check]);
     const skName={core:"Core",reading:"Reading",listening:"Listening"}[d.check]||d.check;
     const ptName=d.check==="core"?"Ngữ pháp + Từ vựng":"Phần "+part[d.check]+": "+NAMES[d.check][part[d.check]-1];
     syncCloud({date:TODAY,skill:skName,part:ptName,result:c+"/"+t,pct:t?Math.round(c/t*100)+"%":"",detail:checkDetail(d.check)});return}
-  if(d.redo){if(tab==="reading"&&part.reading===2)ordS.key="";if(tab==="listening")for(const k in plays)if(k.startsWith("l"+part.listening))delete plays[k];render();return}
+  if(d.redo){const wk=sheetKey();if(wk&&work[wk]){delete work[wk];store.set("work",work);touch();syncDebounced()}if(tab==="reading"&&part.reading===2)ordS.key="";if(tab==="listening")for(const k in plays)if(k.startsWith("l"+part.listening))delete plays[k];render();return}
   if(d.next){shift[d.next]=(shift[d.next]||0)+1;store.set("shift",shift);touch();ordS.key="";render();syncDebounced();return}
   if(d.play){if((plays[d.play]||0)>=2||!("speechSynthesis" in window))return;plays[d.play]=(plays[d.play]||0)+1;speak(PLAY[d.play]);const left=2-plays[d.play];b.textContent="▶ Nghe (còn "+left+" lần)";if(left<=0)b.disabled=true;return}
   if(d.timer){if(tm&&tm.btn===b){stopTimer();return}stopTimer();try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume&&ac.resume()}catch(e){}
@@ -827,10 +885,11 @@ document.addEventListener("click",e=>{
     box.querySelectorAll(".prompt, .para, [data-d]").forEach(el=>{out+=el.matches("[data-d]")?"Bài làm: "+(el.value||"(trống)")+"\n":"\n"+el.textContent.trim()+"\n"});
     const r=box.querySelector(".res");navigator.clipboard.writeText(out).then(()=>{r.textContent="Đã sao chép. Dán vào Claude để được sửa bài."}).catch(()=>{r.textContent="Không sao chép được, hãy chọn và copy thủ công."});return}
   if(d.save){const v={d:$("#sc-d").value||TODAY};let bad=false;for(const [k] of SK){const x=$("#sc-"+k).value;const n=Number(x);if(x===""||!Number.isFinite(n)||n<0||n>50)bad=true;v[k]=Math.round(n)}
-    $("#sc-err").hidden=!bad;if(bad)return;scores.push(v);scores.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);store.set("scores",scores);touch();render();
+    $("#sc-err").hidden=!bad;if(bad)return;const ei=scores.findIndex(s=>s.d===v.d&&s.auto);if(ei>=0)scores[ei]=v;else scores.push(v);scores.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);store.set("scores",scores);touch();render();
     syncCloud({date:v.d,skill:"Điểm thi thử",part:"Full test",result:(v.L+v.R+v.W+v.S)+"/200",pct:"",detail:`L:${v.L} R:${v.R} W:${v.W} S:${v.S}`});return}
   if(d.del){scores.splice(+d.del,1);store.set("scores",scores);touch();render();syncCloud(null);return}
 });
+document.addEventListener("change",e=>{if(e.target.matches("select.gs")&&!e.target.disabled){saveWork(false);syncDebounced()}});
 document.addEventListener("input",e=>{const el=e.target;if(el.id==="nbq"){nbQ=el.value;document.querySelectorAll("[data-nb]").forEach(b=>b.classList.toggle("on",!nbQ&&b.dataset.nb===nbK));$("#nbbody").innerHTML=nbQ.trim()?nbBody():(nbK==="mine"?"":nbBody());if(!nbQ.trim()&&nbK==="mine")render();return}if(el.dataset&&el.dataset.d){drafts[el.dataset.d]=el.value;store.set("drafts",drafts);touch();upd(el);syncDebounced()}});
 window.addEventListener("hashchange",()=>{const h=location.hash.slice(1);if(TABS.some(t=>t[0]===h)&&h!==tab){tab=h;render()}});
 renderTop();render();loadCloud();
